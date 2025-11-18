@@ -385,13 +385,7 @@ def maybe_convert_dtypes(obj: T, *args: bool, **kwargs: bool | str) -> T:
                 native_obj.convert_dtypes(*args, **kwargs)
             )
         )
-    if is_pandas_like_series(native_obj):
-        return obj_any._from_compliant_series(  # type: ignore[no-any-return]
-            obj_any._compliant_series._from_native_series(
-                native_obj.convert_dtypes(*args, **kwargs)
-            )
-        )
-    return obj_any  # type: ignore[no-any-return]
+    return obj_any
 
 
 def is_ordered_categorical(series: Series) -> bool:
