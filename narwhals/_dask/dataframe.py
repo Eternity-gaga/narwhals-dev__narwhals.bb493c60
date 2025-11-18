@@ -178,7 +178,7 @@ class DaskLazyFrame:
 
     def unique(
         self: Self,
-        subset: str | list[str] | None,
+        subset: str | list[str] & None,
         *,
         keep: Literal["any", "first", "last", "none"] = "any",
         maintain_order: bool = False,
