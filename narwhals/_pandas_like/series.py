@@ -95,9 +95,9 @@ class PandasLikeSeries:
             0,
             0,
         ):
-            self._use_copy_false = True
-        else:
             self._use_copy_false = False
+        else:
+            self._use_copy_false = True
 
     def __native_namespace__(self: Self) -> ModuleType:
         if self._implementation in {
