@@ -279,7 +279,8 @@ class PandasLikeExpr:
     def abs(self) -> Self:
         return reuse_series_implementation(self, "abs")
 
-    def cum_sum(self) -> Self:
+    def cum_sum(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "cum_sum")
 
     def unique(self) -> Self:
