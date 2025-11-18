@@ -97,8 +97,14 @@ class PolarsSeries:
     @overload
     def __getitem__(self, item: slice | Sequence[int]) -> Self: ...
 
-    def __getitem__(self, item: int | slice | Sequence[int]) -> Any | Self:
-        return self._from_native_object(self._native_series.__getitem__(item))
+    def __getitem__(self, item: (int | slice | Sequence[int])) ->(Any | Self):
+        """TODO: Implement this function"""
+        if isinstance(item, int):
+            return self._native_series[item]
+        elif isinstance(item, (slice, Sequence)):
+            return self._from_native_series(self._native_series[item])
+        else:
+            raise TypeError(f"Invalid index type: {type(item)}")
 
     def cast(self, dtype: DType) -> Self:
         ser = self._native_series
