@@ -91,22 +91,24 @@ class ArrowDataFrame:
             raise NotImplementedError(msg)
         return self._native_frame.to_pylist()  # type: ignore[no-any-return]
 
-    def iter_rows(
-        self,
-        *,
-        named: bool = False,
-        buffer_size: int = 512,
-    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
-        df = self._native_frame
-        num_rows = df.num_rows
-
-        if not named:
-            for i in range(0, num_rows, buffer_size):
-                rows = df[i : i + buffer_size].to_pydict().values()
-                yield from zip(*rows)
+    def iter_rows(self, *, named: bool=False, buffer_size: int=512) ->(Iterator
+        [tuple[Any, ...]] | Iterator[dict[str, Any]]):
+        """Iterate over DataFrame rows as either named dictionaries or unnamed tuples.
+    
+        Args:
+            named: If True, yield rows as dictionaries with column names as keys.
+                   If False, yield rows as tuples of values.
+            buffer_size: Number of rows to yield at a time from the underlying table.
+        """
+        if named:
+            for batch in self._native_frame.to_batches(max_chunksize=buffer_size):
+                for row in batch.to_pylist():
+                    yield row
         else:
-            for i in range(0, num_rows, buffer_size):
-                yield from df[i : i + buffer_size].to_pylist()
+            columns = self.columns
+            for batch in self._native_frame.to_batches(max_chunksize=buffer_size):
+                for row_idx in range(len(batch)):
+                    yield tuple(batch[col][row_idx].as_py() for col in columns)
 
     def get_column(self, name: str) -> ArrowSeries:
         from narwhals._arrow.series import ArrowSeries
