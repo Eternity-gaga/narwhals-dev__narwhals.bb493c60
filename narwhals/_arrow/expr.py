@@ -373,7 +373,8 @@ class ArrowExpr:
         return reuse_series_implementation(self, "mode")
 
     @property
-    def dt(self: Self) -> ArrowExprDateTimeNamespace:
+    def dt(self: Self) ->ArrowExprDateTimeNamespace:
+        """TODO: Implement this function"""
         return ArrowExprDateTimeNamespace(self)
 
     @property
