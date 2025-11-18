@@ -97,7 +97,7 @@ class ArrowSelector(ArrowExpr):
             dtypes=self._dtypes,
         )
 
-    def __sub__(self: Self, other: Self | Any) -> ArrowSelector | Any:
+    def __sub__(self: Self, other: Any | Self) -> ArrowSelector | Any:
         if isinstance(other, ArrowSelector):
 
             def call(df: ArrowDataFrame) -> list[ArrowSeries]:
