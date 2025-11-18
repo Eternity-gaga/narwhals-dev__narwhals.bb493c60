@@ -36,12 +36,9 @@ class PandasLikeNamespace:
         )
 
     # --- not in spec ---
-    def __init__(
-        self,
-        implementation: Implementation,
-        backend_version: tuple[int, ...],
-        dtypes: DTypes,
-    ) -> None:
+    def __init__(self, implementation: Implementation, backend_version: tuple[
+        int, ...], dtypes: DTypes) ->None:
+        """TODO: Implement this function"""
         self._implementation = implementation
         self._backend_version = backend_version
         self._dtypes = dtypes
