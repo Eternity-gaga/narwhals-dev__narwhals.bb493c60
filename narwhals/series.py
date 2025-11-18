@@ -1642,7 +1642,8 @@ class Series:
             self._compliant_series.__rmod__(self._extract_native(other))
         )
 
-    def __eq__(self, other: object) -> Self:  # type: ignore[override]
+    def __eq__(self, other: object) ->Self:
+        """TODO: Implement this function"""
         return self._from_compliant_series(
             self._compliant_series.__eq__(self._extract_native(other))
         )
