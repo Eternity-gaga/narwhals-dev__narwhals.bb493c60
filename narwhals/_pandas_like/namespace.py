@@ -260,15 +260,15 @@ class PandasLikeNamespace:
             output_names=reduce_output_names(parsed_exprs),
         )
 
-    def mean_horizontal(self, *exprs: IntoPandasLikeExpr) -> PandasLikeExpr:
+    def mean_horizontal(self, *exprs: IntoPandasLikeExpr) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         parsed_exprs = parse_into_exprs(*exprs, namespace=self)
 
         def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            series = (s.fill_null(0) for _expr in parsed_exprs for s in _expr._call(df))
-            non_na = (1 - s.is_null() for _expr in parsed_exprs for s in _expr._call(df))
-            return [
-                reduce(lambda x, y: x + y, series) / reduce(lambda x, y: x + y, non_na)
-            ]
+            series = [s.fill_null(0) for _expr in parsed_exprs for s in _expr._call(df)]
+            count = len(series)
+            sum_series = reduce(lambda x, y: x + y, series)
+            return [sum_series / count]
 
         return self._create_expr_from_callable(
             func=func,
