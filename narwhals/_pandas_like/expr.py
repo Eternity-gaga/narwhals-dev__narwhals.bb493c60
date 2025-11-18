@@ -158,7 +158,8 @@ class PandasLikeExpr:
     def __add__(self, other: PandasLikeExpr | Any) -> Self:
         return reuse_series_implementation(self, "__add__", other=other)
 
-    def __radd__(self, other: Any) -> Self:
+    def __radd__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__radd__", other=other)
 
     def __sub__(self, other: PandasLikeExpr | Any) -> Self:
@@ -710,13 +711,7 @@ class PandasLikeExprNameNamespace:
         root_names = self._expr._root_names
 
         if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.to_uppercase`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
             raise ValueError(msg)
-        output_names = [str(name).upper() for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
