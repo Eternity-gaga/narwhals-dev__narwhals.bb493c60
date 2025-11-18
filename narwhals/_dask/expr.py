@@ -116,7 +116,6 @@ class DaskExpr:
                 result = call(_input, *_args, **_kwargs)
                 if returns_scalar:
                     result = result.to_series()
-                result = result.rename(_input.name)
                 results.append(result)
             return results
 
@@ -135,7 +134,6 @@ class DaskExpr:
                     output_names = None
                     break
             elif root_names is None:
-                output_names = None
                 break
 
         if not (
