@@ -1001,11 +1001,12 @@ class ArrowSeriesStringNamespace:
             )
         )
 
-    def starts_with(self: Self, prefix: str) -> ArrowSeries:
+    def starts_with(self: Self, prefix: str) ->ArrowSeries:
+        """TODO: Implement this function"""
         import pyarrow.compute as pc  # ignore-banned-import()
 
         return self._arrow_series._from_native_series(
-            pc.equal(self.slice(0, len(prefix))._native_series, prefix)
+            pc.starts_with(self._arrow_series._native_series, prefix)
         )
 
     def ends_with(self: Self, suffix: str) -> ArrowSeries:
