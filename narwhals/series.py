@@ -1860,8 +1860,8 @@ class Series:
         """
         return self._compliant_series.null_count()  # type: ignore[no-any-return]
 
-    def is_first_distinct(self: Self) -> Self:
-        r"""
+    def is_first_distinct(self: Self) ->Self:
+        """
         Return a boolean mask indicating the first occurrence of each distinct value.
 
         Examples:
