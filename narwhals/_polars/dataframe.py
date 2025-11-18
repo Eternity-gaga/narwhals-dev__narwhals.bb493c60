@@ -51,18 +51,17 @@ class PolarsDataFrame:
             df, backend_version=self._backend_version, dtypes=self._dtypes
         )
 
-    def _from_native_object(self, obj: Any) -> Any:
+    def _from_native_object(self, obj: Any) ->Any:
+        """Convert a native Polars object to its Narwhals wrapper equivalent."""
         import polars as pl  # ignore-banned-import()
 
-        if isinstance(obj, pl.Series):
+        if isinstance(obj, pl.DataFrame):
+            return self._from_native_frame(obj)
+        elif isinstance(obj, pl.Series):
             from narwhals._polars.series import PolarsSeries
-
             return PolarsSeries(
                 obj, backend_version=self._backend_version, dtypes=self._dtypes
             )
-        if isinstance(obj, pl.DataFrame):
-            return self._from_native_frame(obj)
-        # scalar
         return obj
 
     def __getattr__(self, attr: str) -> Any:
