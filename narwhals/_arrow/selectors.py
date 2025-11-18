@@ -62,7 +62,8 @@ class ArrowSelectorNamespace:
         return self.by_dtype([self._dtypes.Boolean])
 
     def all(self: Self) -> ArrowSelector:
-        def func(df: ArrowDataFrame) -> list[ArrowSeries]:
+        def func(df: ArrowDataFrame) ->list[ArrowSeries]:
+            """TODO: Implement this function"""
             return [df[col] for col in df.columns]
 
         return ArrowSelector(
