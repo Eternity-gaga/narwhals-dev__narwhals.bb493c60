@@ -276,7 +276,8 @@ class ArrowExpr:
     def head(self, n: int) -> Self:
         return reuse_series_implementation(self, "head", n)
 
-    def tail(self, n: int) -> Self:
+    def tail(self, n: int) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "tail", n)
 
     def is_in(self, other: ArrowExpr | Any) -> Self:
