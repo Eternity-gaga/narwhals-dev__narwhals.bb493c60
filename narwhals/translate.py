@@ -434,7 +434,6 @@ def _from_native_impl(  # noqa: PLR0915
             msg = "Cannot only use `series_only` with polars.LazyFrame"
             raise TypeError(msg)
         if eager_only or eager_or_interchange_only:
-            msg = "Cannot only use `eager_only` or `eager_or_interchange_only` with polars.LazyFrame"
             raise TypeError(msg)
         pl = get_polars()
         return LazyFrame(
@@ -446,7 +445,6 @@ def _from_native_impl(  # noqa: PLR0915
             level="full",
         )
     elif is_polars_series(native_object):
-        pl = get_polars()
         if not allow_series:
             msg = "Please set `allow_series=True`"
             raise TypeError(msg)
@@ -478,7 +476,6 @@ def _from_native_impl(  # noqa: PLR0915
         if not allow_series:
             msg = "Please set `allow_series=True`"
             raise TypeError(msg)
-        pd = get_pandas()
         return Series(
             PandasLikeSeries(
                 native_object,
@@ -493,7 +490,6 @@ def _from_native_impl(  # noqa: PLR0915
     elif is_modin_dataframe(native_object):  # pragma: no cover
         mpd = get_modin()
         if series_only:
-            msg = "Cannot only use `series_only` with modin.DataFrame"
             raise TypeError(msg)
         return DataFrame(
             PandasLikeDataFrame(
@@ -505,7 +501,6 @@ def _from_native_impl(  # noqa: PLR0915
             level="full",
         )
     elif is_modin_series(native_object):  # pragma: no cover
-        mpd = get_modin()
         if not allow_series:
             msg = "Please set `allow_series=True`"
             raise TypeError(msg)
@@ -521,7 +516,6 @@ def _from_native_impl(  # noqa: PLR0915
 
     # cuDF
     elif is_cudf_dataframe(native_object):  # pragma: no cover
-        cudf = get_cudf()
         if series_only:
             msg = "Cannot only use `series_only` with cudf.DataFrame"
             raise TypeError(msg)
@@ -551,7 +545,6 @@ def _from_native_impl(  # noqa: PLR0915
 
     # PyArrow
     elif is_pyarrow_table(native_object):
-        pa = get_pyarrow()
         if series_only:
             msg = "Cannot only use `series_only` with arrow table"
             raise TypeError(msg)
@@ -566,7 +559,6 @@ def _from_native_impl(  # noqa: PLR0915
     elif is_pyarrow_chunked_array(native_object):
         pa = get_pyarrow()
         if not allow_series:
-            msg = "Please set `allow_series=True`"
             raise TypeError(msg)
         return Series(
             ArrowSeries(
@@ -581,10 +573,8 @@ def _from_native_impl(  # noqa: PLR0915
     # Dask
     elif is_dask_dataframe(native_object):
         if series_only:
-            msg = "Cannot only use `series_only` with dask DataFrame"
             raise TypeError(msg)
         if eager_only or eager_or_interchange_only:
-            msg = "Cannot only use `eager_only` or `eager_or_interchange_only` with dask DataFrame"
             raise TypeError(msg)
         if get_dask_expr() is None:  # pragma: no cover
             msg = "Please install dask-expr"
@@ -601,10 +591,6 @@ def _from_native_impl(  # noqa: PLR0915
     # DuckDB
     elif is_duckdb_relation(native_object):
         if eager_only or series_only:  # pragma: no cover
-            msg = (
-                "Cannot only use `series_only=True` or `eager_only=False` "
-                "with DuckDB Relation"
-            )
             raise TypeError(msg)
         return DataFrame(
             DuckDBInterchangeFrame(native_object, dtypes=dtypes),
