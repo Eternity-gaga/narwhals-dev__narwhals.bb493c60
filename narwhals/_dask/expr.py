@@ -98,60 +98,23 @@ class DaskExpr:
             dtypes=dtypes,
         )
 
-    def _from_call(
-        self,
-        # First argument to `call` should be `dask_expr.Series`
-        call: Callable[..., dask_expr.Series],
-        expr_name: str,
-        *args: Any,
-        returns_scalar: bool,
-        **kwargs: Any,
-    ) -> Self:
+    def _from_call(self, call: Callable[..., dask_expr.Series], expr_name: str,
+        *args: Any, returns_scalar: bool, **kwargs: Any) ->Self:
+        """TODO: Implement this function"""
         def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
-            results = []
             inputs = self._call(df)
-            _args = [maybe_evaluate(df, x) for x in args]
-            _kwargs = {key: maybe_evaluate(df, value) for key, value in kwargs.items()}
-            for _input in inputs:
-                result = call(_input, *_args, **_kwargs)
-                if returns_scalar:
-                    result = result.to_series()
-                result = result.rename(_input.name)
-                results.append(result)
-            return results
-
-        # Try tracking root and output names by combining them from all
-        # expressions appearing in args and kwargs. If any anonymous
-        # expression appears (e.g. nw.all()), then give up on tracking root names
-        # and just set it to None.
-        root_names = copy(self._root_names)
-        output_names = self._output_names
-        for arg in list(args) + list(kwargs.values()):
-            if root_names is not None and isinstance(arg, self.__class__):
-                if arg._root_names is not None:
-                    root_names.extend(arg._root_names)
-                else:
-                    root_names = None
-                    output_names = None
-                    break
-            elif root_names is None:
-                output_names = None
-                break
-
-        if not (
-            (output_names is None and root_names is None)
-            or (output_names is not None and root_names is not None)
-        ):  # pragma: no cover
-            msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-            raise AssertionError(msg)
+            return [
+                call(_input, *args, **kwargs) if len(inputs) == 1 else call(_input, *args, **kwargs)
+                for _input in inputs
+            ]
 
         return self.__class__(
             func,
             depth=self._depth + 1,
             function_name=f"{self._function_name}->{expr_name}",
-            root_names=root_names,
-            output_names=output_names,
-            returns_scalar=self._returns_scalar or returns_scalar,
+            root_names=self._root_names,
+            output_names=self._output_names,
+            returns_scalar=returns_scalar,
             backend_version=self._backend_version,
             dtypes=self._dtypes,
         )
