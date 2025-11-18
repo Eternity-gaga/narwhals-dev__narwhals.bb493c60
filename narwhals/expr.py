@@ -4292,8 +4292,8 @@ def lit(value: Any, dtype: DType | None = None) -> Expr:
     return Expr(lambda plx: plx.lit(value, dtype))
 
 
-def any_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
-    r"""
+def any_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
+    """
     Compute the bitwise OR horizontally across columns.
 
     Arguments:
