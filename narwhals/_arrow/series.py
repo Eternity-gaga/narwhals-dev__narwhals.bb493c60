@@ -970,20 +970,29 @@ class ArrowSeriesStringNamespace:
             pc.utf8_length(self._arrow_series._native_series)
         )
 
-    def replace(
-        self, pattern: str, value: str, *, literal: bool = False, n: int = 1
-    ) -> ArrowSeries:
+    def replace(self, pattern: str, value: str, *, literal: bool=False, n: int=1
+        ) ->ArrowSeries:
+        """TODO: Implement this function"""
         import pyarrow.compute as pc  # ignore-banned-import()
 
-        method = "replace_substring" if literal else "replace_substring_regex"
-        return self._arrow_series._from_native_series(
-            getattr(pc, method)(
-                self._arrow_series._native_series,
-                pattern=pattern,
-                replacement=value,
-                max_replacements=n,
+        if literal:
+            return self._arrow_series._from_native_series(
+                pc.replace_substring(
+                    self._arrow_series._native_series,
+                    pattern,
+                    value,
+                    max_replacements=n
+                )
             )
-        )
+        else:
+            return self._arrow_series._from_native_series(
+                pc.replace_substring_regex(
+                    self._arrow_series._native_series,
+                    pattern,
+                    value,
+                    max_replacements=n
+                )
+            )
 
     def replace_all(
         self, pattern: str, value: str, *, literal: bool = False
