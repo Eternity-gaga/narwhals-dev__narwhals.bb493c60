@@ -119,7 +119,8 @@ class GroupBy(Generic[DataFrameT]):
 
 
 class LazyGroupBy(Generic[LazyFrameT]):
-    def __init__(self, df: LazyFrameT, *keys: str) -> None:
+    def __init__(self, df: LazyFrameT, *keys: str) ->None:
+        """TODO: Implement this function"""
         self._df = cast(LazyFrame[Any], df)
         self._keys = keys
         self._grouped = self._df._compliant_frame.group_by(*self._keys)
