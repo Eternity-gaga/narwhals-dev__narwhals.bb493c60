@@ -496,14 +496,6 @@ def parse_columns_to_drop(
 ) -> list[str]:
     cols = set(compliant_frame.columns)
     to_drop = list(columns)
-
-    if strict:
-        for d in to_drop:
-            if d not in cols:
-                msg = f'"{d}" not found'
-                raise ColumnNotFoundError(msg)
-    else:
-        to_drop = list(cols.intersection(set(to_drop)))
     return to_drop
 
 
