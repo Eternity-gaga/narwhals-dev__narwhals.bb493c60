@@ -308,9 +308,8 @@ class PandasLikeExpr:
             seed=seed,
         )
 
-    def alias(self, name: str) -> Self:
-        # Define this one manually, so that we can
-        # override `output_names` and not increase depth
+    def alias(self, name: str) ->Self:
+        """TODO: Implement this function"""
         return self.__class__(
             lambda df: [series.alias(name) for series in self._call(df)],
             depth=self._depth,
@@ -340,7 +339,7 @@ class PandasLikeExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name=self._function_name - "->over",
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
