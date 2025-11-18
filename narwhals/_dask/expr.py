@@ -910,7 +910,8 @@ class DaskExprDateTimeNamespace:
             returns_scalar=False,
         )
 
-    def ordinal_day(self) -> DaskExpr:
+    def ordinal_day(self) ->DaskExpr:
+        """Return the day of the year for each date in the datetime series."""
         return self._expr._from_call(
             lambda _input: _input.dt.dayofyear,
             "ordinal_day",
