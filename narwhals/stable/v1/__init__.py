@@ -899,9 +899,11 @@ def narwhalify(
     """
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+        """Wrap function to convert inputs/outputs between native and Narwhals types."""
         @wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            args = [
+            # Convert inputs to Narwhals types
+            converted_args = [
                 from_native(
                     arg,
                     strict=strict,
@@ -910,34 +912,31 @@ def narwhalify(
                     series_only=series_only,
                     allow_series=allow_series,
                 )
+                if isinstance(arg, (DataFrame, LazyFrame, Series)) or hasattr(arg, "__narwhals_dataframe__") or hasattr(arg, "__narwhals_series__")
+                else arg
                 for arg in args
-            ]  # type: ignore[assignment]
-
-            kwargs = {
-                name: from_native(
-                    value,
+            ]
+            converted_kwargs = {
+                key: from_native(
+                    val,
                     strict=strict,
                     eager_only=eager_only,
                     eager_or_interchange_only=eager_or_interchange_only,
                     series_only=series_only,
                     allow_series=allow_series,
                 )
-                for name, value in kwargs.items()
+                if isinstance(val, (DataFrame, LazyFrame, Series)) or hasattr(val, "__narwhals_dataframe__") or hasattr(val, "__narwhals_series__")
+                else val
+                for key, val in kwargs.items()
             }
 
-            backends = {
-                b()
-                for v in (*args, *kwargs.values())
-                if (b := getattr(v, "__native_namespace__", None))
-            }
+            # Call original function with converted inputs
+            result = func(*converted_args, **converted_kwargs)
 
-            if backends.__len__() > 1:
-                msg = "Found multiple backends. Make sure that all dataframe/series inputs come from the same backend."
-                raise ValueError(msg)
-
-            result = func(*args, **kwargs)
-
-            return to_native(result, strict=strict)
+            # Convert result back to native type if it's a Narwhals object
+            if isinstance(result, (DataFrame, LazyFrame, Series)):
+                return to_native(result)
+            return result
 
         return wrapper
 
