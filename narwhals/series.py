@@ -2435,8 +2435,8 @@ class Series:
         """
         return self._compliant_series.to_arrow()
 
-    def mode(self: Self) -> Self:
-        r"""
+    def mode(self: Self) ->Self:
+        """
         Compute the most occurring value(s).
 
         Can return multiple values.
