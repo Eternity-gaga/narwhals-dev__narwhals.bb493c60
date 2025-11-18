@@ -135,7 +135,7 @@ class ArrowSelector(ArrowExpr):
                 dtypes=self._dtypes,
             )
         else:
-            return self._to_expr() | other
+            return self._to_expr() ^ other
 
     def __and__(self: Self, other: Self | Any) -> ArrowSelector | Any:
         if isinstance(other, ArrowSelector):
