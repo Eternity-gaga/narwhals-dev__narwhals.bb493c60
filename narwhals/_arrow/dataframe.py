@@ -143,10 +143,8 @@ class ArrowDataFrame:
     def __getitem__(
         self,
         item: str
-        | slice
         | Sequence[int]
         | Sequence[str]
-        | tuple[Sequence[int], str | int]
         | tuple[slice, str | int]
         | tuple[slice, slice],
     ) -> ArrowSeries | ArrowDataFrame:
