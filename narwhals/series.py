@@ -1578,6 +1578,7 @@ class Series:
         )
 
     def __radd__(self, other: object) -> Self:
+        """TODO: Implement this function"""
         return self._from_compliant_series(
             self._compliant_series.__radd__(self._extract_native(other))
         )
