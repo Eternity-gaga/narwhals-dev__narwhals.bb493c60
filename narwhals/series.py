@@ -3083,7 +3083,7 @@ class SeriesStringNamespace:
             self._narwhals_series._compliant_series.str.to_lowercase()
         )
 
-    def to_datetime(self, format: str) -> Series:  # noqa: A002
+    def to_datetime(self, format: str) -> Series:
         """
         Parse Series with strings to a Series with Datetime dtype.
 
@@ -3137,7 +3137,7 @@ class SeriesStringNamespace:
             ]
         """
         return self._narwhals_series._from_compliant_series(
-            self._narwhals_series._compliant_series.str.to_datetime(format=format)
+            self._narwhals_series._compliant_series.str.to_datetime(format)
         )
 
 
