@@ -1625,8 +1625,8 @@ class Expr:
         """
         return self.__class__(lambda plx: self._call(plx).head(n))
 
-    def tail(self, n: int = 10) -> Self:
-        r"""
+    def tail(self, n: int=10) ->Self:
+        """
         Get the last `n` rows.
 
         Arguments:
