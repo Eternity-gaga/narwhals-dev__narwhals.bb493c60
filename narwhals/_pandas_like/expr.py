@@ -276,8 +276,9 @@ class PandasLikeExpr:
             self, "sort", descending=descending, nulls_last=nulls_last
         )
 
-    def abs(self) -> Self:
-        return reuse_series_implementation(self, "abs")
+    def abs(self) ->Self:
+        """TODO: Implement this function"""
+        pass
 
     def cum_sum(self) -> Self:
         return reuse_series_implementation(self, "cum_sum")
@@ -308,9 +309,8 @@ class PandasLikeExpr:
             seed=seed,
         )
 
-    def alias(self, name: str) -> Self:
-        # Define this one manually, so that we can
-        # override `output_names` and not increase depth
+    def alias(self, name: str) ->Self:
+        """TODO: Implement this function"""
         return self.__class__(
             lambda df: [series.alias(name) for series in self._call(df)],
             depth=self._depth,
