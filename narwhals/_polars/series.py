@@ -50,18 +50,10 @@ class PolarsSeries:
             series, backend_version=self._backend_version, dtypes=self._dtypes
         )
 
-    def _from_native_object(self, series: Any) -> Any:
-        import polars as pl  # ignore-banned-import()
-
-        if isinstance(series, pl.Series):
+    def _from_native_object(self, series: Any) ->Any:
+        """TODO: Implement this function"""
+        if hasattr(series, '__narwhals_series__'):
             return self._from_native_series(series)
-        if isinstance(series, pl.DataFrame):
-            from narwhals._polars.dataframe import PolarsDataFrame
-
-            return PolarsDataFrame(
-                series, backend_version=self._backend_version, dtypes=self._dtypes
-            )
-        # scalar
         return series
 
     def __getattr__(self, attr: str) -> Any:
