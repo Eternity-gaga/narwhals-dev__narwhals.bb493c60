@@ -28,7 +28,8 @@ if TYPE_CHECKING:
 
 class PandasLikeNamespace:
     @property
-    def selectors(self) -> PandasSelectorNamespace:
+    def selectors(self) ->PandasSelectorNamespace:
+        """TODO: Implement this function"""
         return PandasSelectorNamespace(
             implementation=self._implementation,
             backend_version=self._backend_version,
