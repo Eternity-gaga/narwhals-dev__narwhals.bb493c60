@@ -340,8 +340,9 @@ class DataFrame(BaseFrame[DataFrameT]):
             msg = f"Expected an object which implements `__narwhals_dataframe__`, got: {type(df)}"
             raise AssertionError(msg)
 
-    def __len__(self) -> Any:
-        return self._compliant_frame.__len__()
+    def __len__(self) -> int:
+        """Return the number of rows in the DataFrame."""
+        return len(self._compliant_frame)
 
     def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
         return self._compliant_frame.__array__(dtype, copy=copy)
