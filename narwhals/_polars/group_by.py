@@ -33,7 +33,8 @@ class PolarsLazyGroupBy:
         self.keys = keys
         self._grouped = df._native_frame.group_by(keys)
 
-    def agg(self, *aggs: Any, **named_aggs: Any) -> PolarsLazyFrame:
+    def agg(self, *aggs: Any, **named_aggs: Any) ->PolarsLazyFrame:
+        """TODO: Implement this function"""
         aggs, named_aggs = extract_args_kwargs(aggs, named_aggs)  # type: ignore[assignment]
         return self._compliant_frame._from_native_frame(  # type: ignore[no-any-return]
             self._grouped.agg(*aggs, **named_aggs),
