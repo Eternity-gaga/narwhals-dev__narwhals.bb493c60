@@ -252,7 +252,8 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def __pow__(self, other: Any) -> Self:
+    def __pow__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return self._from_call(
             lambda _input, other: _input.__pow__(other),
             "__pow__",
