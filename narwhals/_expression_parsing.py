@@ -228,10 +228,6 @@ def reuse_series_implementation(
                     for arg_name, arg_value in kwargs.items()
                 },
             )
-            if returns_scalar:
-                out.append(plx._create_series_from_scalar(_out, column))  # type: ignore[arg-type]
-            else:
-                out.append(_out)
         if expr._output_names is not None and (
             [s.name for s in out] != expr._output_names
         ):  # pragma: no cover
