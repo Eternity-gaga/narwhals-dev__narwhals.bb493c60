@@ -82,8 +82,10 @@ class DaskLazyFrame:
         )
 
     @property
-    def columns(self) -> list[str]:
-        return self._native_frame.columns.tolist()  # type: ignore[no-any-return]
+    @property
+    def columns(self) ->list[str]:
+        """TODO: Implement this function"""
+        return list(self._native_frame.columns)
 
     def filter(
         self,
