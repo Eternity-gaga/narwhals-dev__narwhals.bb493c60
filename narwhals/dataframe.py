@@ -45,7 +45,14 @@ class BaseFrame(Generic[FrameT]):
     _level: Literal["full", "interchange"]
 
     def __native_namespace__(self: Self) -> ModuleType:
-        return self._compliant_frame.__native_namespace__()  # type: ignore[no-any-return]
+        """Return the native namespace/module that the underlying dataframe belongs to.
+    
+        This is useful for accessing native functionality when needed.
+    
+        Returns:
+            ModuleType: The native module (e.g. polars, pandas, etc.) that the dataframe belongs to.
+        """
+        return self._compliant_frame.__native_namespace__()
 
     def __narwhals_namespace__(self) -> Any:
         return self._compliant_frame.__narwhals_namespace__()
