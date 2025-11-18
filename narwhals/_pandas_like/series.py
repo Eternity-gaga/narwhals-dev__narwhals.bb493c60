@@ -820,6 +820,7 @@ class PandasLikeSeriesDateTimeNamespace:
         )
 
     def second(self) -> PandasLikeSeries:
+        """Return the seconds component of each datetime value in the series."""
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.dt.second,
         )
