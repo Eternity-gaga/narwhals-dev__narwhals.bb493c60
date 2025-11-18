@@ -234,12 +234,6 @@ class PandasLikeSeries:
             res = ser.ge(lower_bound) & ser.lt(upper_bound)
         elif closed == "right":
             res = ser.gt(lower_bound) & ser.le(upper_bound)
-        elif closed == "none":
-            res = ser.gt(lower_bound) & ser.lt(upper_bound)
-        elif closed == "both":
-            res = ser.ge(lower_bound) & ser.le(upper_bound)
-        else:  # pragma: no cover
-            raise AssertionError
         return self._from_native_series(res)
 
     def is_in(self, other: Any) -> PandasLikeSeries:
