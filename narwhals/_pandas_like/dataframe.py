@@ -110,7 +110,8 @@ class PandasLikeDataFrame:
             dtypes=self._dtypes,
         )
 
-    def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
+    def __array__(self, dtype: Any=None, copy: (bool | None)=None) ->np.ndarray:
+        """TODO: Implement this function"""
         return self.to_numpy(dtype=dtype, copy=copy)
 
     @overload
