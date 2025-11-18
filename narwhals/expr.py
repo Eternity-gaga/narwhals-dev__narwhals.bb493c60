@@ -3706,7 +3706,7 @@ class ExprNameNamespace:
         return self._expr.__class__(lambda plx: self._expr._call(plx).name.to_uppercase())
 
 
-def col(*names: str | Iterable[str]) -> Expr:
+def col(*names: (str | Iterable[str])) ->Expr:
     """
     Creates an expression that references one or more columns by their name(s).
 
@@ -3743,10 +3743,8 @@ def col(*names: str | Iterable[str]) -> Expr:
         │ 8   │
         └─────┘
     """
-
     def func(plx: Any) -> Any:
         return plx.col(*flatten(names))
-
     return Expr(func)
 
 
