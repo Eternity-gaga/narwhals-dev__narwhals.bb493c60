@@ -837,125 +837,126 @@ class DaskExprStringNamespace:
 
 
 class DaskExprDateTimeNamespace:
-    def __init__(self, expr: DaskExpr) -> None:
+
+    def __init__(self, expr: DaskExpr) ->None:
         self._expr = expr
 
-    def date(self) -> DaskExpr:
+    def date(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.date,
             "date",
             returns_scalar=False,
         )
 
-    def year(self) -> DaskExpr:
+    def year(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.year,
             "year",
             returns_scalar=False,
         )
 
-    def month(self) -> DaskExpr:
+    def month(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.month,
             "month",
             returns_scalar=False,
         )
 
-    def day(self) -> DaskExpr:
+    def day(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.day,
             "day",
             returns_scalar=False,
         )
 
-    def hour(self) -> DaskExpr:
+    def hour(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.hour,
             "hour",
             returns_scalar=False,
         )
 
-    def minute(self) -> DaskExpr:
+    def minute(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.minute,
             "minute",
             returns_scalar=False,
         )
 
-    def second(self) -> DaskExpr:
+    def second(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.second,
             "second",
             returns_scalar=False,
         )
 
-    def millisecond(self) -> DaskExpr:
+    def millisecond(self) ->DaskExpr:
         return self._expr._from_call(
-            lambda _input: _input.dt.microsecond // 1000,
+            lambda _input: _input.dt.millisecond,
             "millisecond",
             returns_scalar=False,
         )
 
-    def microsecond(self) -> DaskExpr:
+    def microsecond(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.microsecond,
             "microsecond",
             returns_scalar=False,
         )
 
-    def nanosecond(self) -> DaskExpr:
+    def nanosecond(self) ->DaskExpr:
         return self._expr._from_call(
-            lambda _input: _input.dt.microsecond * 1000 + _input.dt.nanosecond,
+            lambda _input: _input.dt.nanosecond,
             "nanosecond",
             returns_scalar=False,
         )
 
-    def ordinal_day(self) -> DaskExpr:
+    def ordinal_day(self) ->DaskExpr:
         return self._expr._from_call(
             lambda _input: _input.dt.dayofyear,
             "ordinal_day",
             returns_scalar=False,
         )
 
-    def to_string(self, format: str) -> DaskExpr:  # noqa: A002
+    def to_string(self, format: str) ->DaskExpr:
         return self._expr._from_call(
-            lambda _input, _format: _input.dt.strftime(_format),
-            "strftime",
-            format.replace("%.f", ".%f"),
+            lambda _input, fmt: _input.dt.strftime(fmt),
+            "to_string",
+            format,
             returns_scalar=False,
         )
 
-    def total_minutes(self) -> DaskExpr:
+    def total_minutes(self) ->DaskExpr:
         return self._expr._from_call(
-            lambda _input: _input.dt.total_seconds() // 60,
+            lambda _input: _input.dt.total_seconds() / 60,
             "total_minutes",
             returns_scalar=False,
         )
 
-    def total_seconds(self) -> DaskExpr:
+    def total_seconds(self) ->DaskExpr:
         return self._expr._from_call(
-            lambda _input: _input.dt.total_seconds() // 1,
+            lambda _input: _input.dt.total_seconds(),
             "total_seconds",
             returns_scalar=False,
         )
 
-    def total_milliseconds(self) -> DaskExpr:
+    def total_milliseconds(self) ->DaskExpr:
         return self._expr._from_call(
-            lambda _input: _input.dt.total_seconds() * 1000 // 1,
+            lambda _input: _input.dt.total_seconds() * 1000,
             "total_milliseconds",
             returns_scalar=False,
         )
 
-    def total_microseconds(self) -> DaskExpr:
+    def total_microseconds(self) ->DaskExpr:
         return self._expr._from_call(
-            lambda _input: _input.dt.total_seconds() * 1_000_000 // 1,
+            lambda _input: _input.dt.total_seconds() * 1_000_000,
             "total_microseconds",
             returns_scalar=False,
         )
 
-    def total_nanoseconds(self) -> DaskExpr:
+    def total_nanoseconds(self) ->DaskExpr:
         return self._expr._from_call(
-            lambda _input: _input.dt.total_seconds() * 1_000_000_000 // 1,
+            lambda _input: _input.dt.total_seconds() * 1_000_000_000,
             "total_nanoseconds",
             returns_scalar=False,
         )
