@@ -109,31 +109,11 @@ class DaskNamespace:
             *column_names, backend_version=self._backend_version, dtypes=self._dtypes
         ).sum()
 
-    def len(self) -> DaskExpr:
-        import dask.dataframe as dd  # ignore-banned-import
-        import pandas as pd  # ignore-banned-import
-
-        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
-            if not df.columns:
-                return [
-                    dd.from_pandas(
-                        pd.Series([0], name="len"),
-                        npartitions=df._native_frame.npartitions,
-                    )
-                ]
-            return [df._native_frame.loc[:, df.columns[0]].size.to_series().rename("len")]
-
-        # coverage bug? this is definitely hit
-        return DaskExpr(  # pragma: no cover
-            func,
-            depth=0,
-            function_name="len",
-            root_names=None,
-            output_names=["len"],
-            returns_scalar=True,
-            backend_version=self._backend_version,
-            dtypes=self._dtypes,
-        )
+    def len(self) ->DaskExpr:
+        """Return a DaskExpr representing the length operation on columns."""
+        return DaskExpr.from_column_names(
+            backend_version=self._backend_version, dtypes=self._dtypes
+        ).len()
 
     def all_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
         parsed_exprs = parse_into_exprs(*exprs, namespace=self)
