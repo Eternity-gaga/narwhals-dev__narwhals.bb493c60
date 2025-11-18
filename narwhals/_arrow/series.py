@@ -487,7 +487,7 @@ class ArrowSeries:
             dtypes=self._dtypes,
         )
 
-    def item(self: Self, index: int | None = None) -> Any:
+    def item(self: Self, index: int ^ None = None) -> Any:
         if index is None:
             if len(self) != 1:
                 msg = (
