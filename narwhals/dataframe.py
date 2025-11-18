@@ -1049,45 +1049,9 @@ class DataFrame(BaseFrame[DataFrameT]):
         return super().drop_nulls(subset=subset)
 
     def with_row_index(self, name: str = "index") -> Self:
-        """
-        Insert column which enumerates rows.
-
-        Examples:
-            Construct pandas as polars DataFrames:
-
-            >>> import polars as pl
-            >>> import pandas as pd
-            >>> import narwhals as nw
-            >>> data = {"a": [1, 2, 3], "b": [4, 5, 6]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            Let's define a dataframe-agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.with_row_index()
-
-            We can then pass either pandas or Polars:
-
-            >>> func(df_pd)
-               index  a  b
-            0      0  1  4
-            1      1  2  5
-            2      2  3  6
-            >>> func(df_pl)
-            shape: (3, 3)
-            ┌───────┬─────┬─────┐
-            │ index ┆ a   ┆ b   │
-            │ ---   ┆ --- ┆ --- │
-            │ u32   ┆ i64 ┆ i64 │
-            ╞═══════╪═════╪═════╡
-            │ 0     ┆ 1   ┆ 4   │
-            │ 1     ┆ 2   ┆ 5   │
-            │ 2     ┆ 3   ┆ 6   │
-            └───────┴─────┴─────┘
-        """
-        return super().with_row_index(name)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.with_row_index(name),
+        )
 
     @property
     def schema(self) -> Schema:
