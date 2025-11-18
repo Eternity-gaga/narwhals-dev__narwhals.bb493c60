@@ -729,6 +729,7 @@ class ArrowSeries:
 
     @property
     def dt(self) -> ArrowSeriesDateTimeNamespace:
+        """Accessor object for datetime methods."""
         return ArrowSeriesDateTimeNamespace(self)
 
     @property
