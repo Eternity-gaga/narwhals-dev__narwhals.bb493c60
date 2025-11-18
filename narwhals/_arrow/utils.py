@@ -169,26 +169,36 @@ def validate_dataframe_comparand(
     raise AssertionError(msg)
 
 
-def horizontal_concat(dfs: list[Any]) -> Any:
+def horizontal_concat(dfs: list[Any]) ->Any:
     """
     Concatenate (native) DataFrames horizontally.
 
     Should be in namespace.
     """
-    import pyarrow as pa  # ignore-banned-import
-
     if not dfs:
-        msg = "No dataframes to concatenate"  # pragma: no cover
+        msg = "No dataframes to concatenate"
         raise AssertionError(msg)
 
-    names = [name for df in dfs for name in df.column_names]
+    import pyarrow as pa  # ignore-banned-import
 
-    if len(set(names)) < len(names):  # pragma: no cover
-        msg = "Expected unique column names"
+    # Get all column names from all dataframes
+    all_columns = []
+    for df in dfs:
+        all_columns.extend(df.column_names)
+
+    # Check for duplicate column names
+    if len(all_columns) != len(set(all_columns)):
+        msg = "Duplicate column names found in horizontal concatenation"
         raise ValueError(msg)
 
-    arrays = [a for df in dfs for a in df]
-    return pa.Table.from_arrays(arrays, names=names)
+    # Combine all columns from all tables
+    combined_arrays = []
+    for df in dfs:
+        for col in df.column_names:
+            combined_arrays.append(df[col].combine_chunks())
+
+    # Create new table with all columns
+    return pa.Table.from_arrays(combined_arrays, names=all_columns)
 
 
 def vertical_concat(dfs: list[Any]) -> Any:
