@@ -79,14 +79,9 @@ class DaskSelectorNamespace:
 
 
 class DaskSelector(DaskExpr):
-    def __repr__(self: Self) -> str:  # pragma: no cover
-        return (
-            f"DaskSelector("
-            f"depth={self._depth}, "
-            f"function_name={self._function_name}, "
-            f"root_names={self._root_names}, "
-            f"output_names={self._output_names}"
-        )
+    def __repr__(self: Self) ->str:
+        """TODO: Implement this function"""
+        return f"DaskSelector({self._function_name}, dtypes={self._dtypes})"
 
     def _to_expr(self: Self) -> DaskExpr:
         return DaskExpr(
