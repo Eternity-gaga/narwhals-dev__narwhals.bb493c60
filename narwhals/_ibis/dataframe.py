@@ -76,10 +76,4 @@ class IbisInterchangeFrame:
                 column_name: map_ibis_dtype_to_narwhals_dtype(ibis_dtype, self._dtypes)
                 for column_name, ibis_dtype in self._native_frame.schema().items()
             }
-        msg = (
-            f"Attribute {attr} is not supported for metadata-only dataframes.\n\n"
-            "If you would like to see this kind of object better supported in "
-            "Narwhals, please open a feature request "
-            "at https://github.com/narwhals-dev/narwhals/issues."
-        )
         raise NotImplementedError(msg)
