@@ -80,11 +80,22 @@ def evaluate_into_exprs(
 
 
 @overload
-def evaluate_into_exprs(
-    df: DaskLazyFrame,
-    *exprs: IntoDaskExpr,
-    **named_exprs: IntoDaskExpr,
-) -> list[DaskExpr]: ...
+def evaluate_into_exprs(df: DaskLazyFrame, *exprs: IntoDaskExpr, **
+    named_exprs: IntoDaskExpr) ->list[DaskExpr]:
+    """Evaluate each expr into DaskExpr."""
+    series: list[DaskExpr] = [  # type: ignore[assignment]
+        item
+        for sublist in (evaluate_into_expr(df, into_expr) for into_expr in exprs)
+        for item in sublist
+    ]
+    for name, expr in named_exprs.items():
+        evaluated_expr = evaluate_into_expr(df, expr)
+        if len(evaluated_expr) > 1:
+            msg = "Named expressions must return a single column"  # pragma: no cover
+            raise AssertionError(msg)
+        to_append = evaluated_expr[0].alias(name)
+        series.append(to_append)  # type: ignore[arg-type]
+    return series
 
 
 def evaluate_into_exprs(
