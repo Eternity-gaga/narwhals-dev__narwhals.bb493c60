@@ -364,26 +364,22 @@ class DaskWhen:
 
 
 class DaskThen(DaskExpr):
-    def __init__(
-        self,
-        call: DaskWhen,
-        *,
-        depth: int,
-        function_name: str,
-        root_names: list[str] | None,
-        output_names: list[str] | None,
-        returns_scalar: bool,
-        backend_version: tuple[int, ...],
-        dtypes: DTypes,
-    ) -> None:
-        self._backend_version = backend_version
-        self._dtypes = dtypes
+    def __init__(self, call: DaskWhen, *, depth: int, function_name: str,
+        root_names: (list[str] | None), output_names: (list[str] | None),
+        returns_scalar: bool, backend_version: tuple[int, ...], dtypes: DTypes
+        ) ->None:
+        """TODO: Implement this function"""
         self._call = call
-        self._depth = depth
-        self._function_name = function_name
-        self._root_names = root_names
-        self._output_names = output_names
-        self._returns_scalar = returns_scalar
+        super().__init__(
+            call=call,
+            depth=depth,
+            function_name=function_name,
+            root_names=root_names,
+            output_names=output_names,
+            returns_scalar=returns_scalar,
+            backend_version=backend_version,
+            dtypes=dtypes,
+        )
 
     def otherwise(self, value: DaskExpr | Any) -> DaskExpr:
         # type ignore because we are setting the `_call` attribute to a
