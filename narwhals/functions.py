@@ -133,13 +133,6 @@ def concat(
         └─────┴─────┴──────┴──────┘
 
     """
-
-    if how not in ("horizontal", "vertical"):  # pragma: no cover
-        msg = "Only horizontal and vertical concatenations are supported"
-        raise NotImplementedError(msg)
-    if not items:
-        msg = "No items to concatenate"
-        raise ValueError(msg)
     items = list(items)
     validate_laziness(items)
     first_item = items[0]
