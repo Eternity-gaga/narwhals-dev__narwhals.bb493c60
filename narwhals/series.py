@@ -1684,6 +1684,42 @@ class Series:
 
     # unary
     def __invert__(self) -> Self:
+        """
+        Perform bitwise NOT operation on the Series.
+
+        For boolean Series, this inverts each value (True becomes False and vice versa).
+        For integer Series, this performs bitwise NOT on each value.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [True, False, True]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(s):
+            ...     return ~s
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    False
+            1     True
+            2    False
+            dtype: bool
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [bool]
+            [
+                false
+                true
+                false
+            ]
+        """
         return self._from_compliant_series(self._compliant_series.__invert__())
 
     def filter(self, other: Any) -> Self:
