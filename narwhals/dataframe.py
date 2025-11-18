@@ -585,7 +585,7 @@ class DataFrame(BaseFrame[DataFrameT]):
             >>> func(df_pl)  # doctest:+SKIP
             >>> func(df_pa)  # doctest:+SKIP
         """
-        self._compliant_frame.write_parquet(file)
+        return self._compliant_frame.write_parquet(file)
 
     def to_numpy(self) -> np.ndarray:
         """
