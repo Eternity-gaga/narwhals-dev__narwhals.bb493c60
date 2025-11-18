@@ -106,17 +106,22 @@ class ArrowNamespace:
             *column_indices, backend_version=self._backend_version, dtypes=self._dtypes
         )
 
-    def len(self) -> ArrowExpr:
-        # coverage bug? this is definitely hit
-        return ArrowExpr(  # pragma: no cover
-            lambda df: [
+    def len(self) ->ArrowExpr:
+        """Return the length of the DataFrame as an expression."""
+        from narwhals._arrow.series import ArrowSeries
+
+        def func(df: ArrowDataFrame) -> list[ArrowSeries]:
+            return [
                 ArrowSeries._from_iterable(
-                    [len(df._native_frame)],
+                    [len(df)],
                     name="len",
                     backend_version=self._backend_version,
                     dtypes=self._dtypes,
                 )
-            ],
+            ]
+
+        return self._create_expr_from_callable(
+            func=func,
             depth=0,
             function_name="len",
             root_names=None,
