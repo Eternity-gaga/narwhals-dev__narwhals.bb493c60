@@ -721,7 +721,7 @@ class ArrowSeries:
         )[self.name]
 
     def __iter__(self: Self) -> Iterator[Any]:
-        yield from self._native_series.__iter__()
+        return iter(self._native_series)
 
     @property
     def shape(self) -> tuple[int]:
