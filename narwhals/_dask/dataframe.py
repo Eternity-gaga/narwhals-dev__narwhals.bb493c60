@@ -231,24 +231,6 @@ class DaskLazyFrame:
     ) -> Self:
         if isinstance(left_on, str):
             left_on = [left_on]
-        if isinstance(right_on, str):
-            right_on = [right_on]
-        if how == "cross":
-            key_token = generate_unique_token(
-                n_bytes=8, columns=[*self.columns, *other.columns]
-            )
-
-            return self._from_native_frame(
-                self._native_frame.assign(**{key_token: 0})
-                .merge(
-                    other._native_frame.assign(**{key_token: 0}),
-                    how="inner",
-                    left_on=key_token,
-                    right_on=key_token,
-                    suffixes=("", suffix),
-                )
-                .drop(columns=key_token),
-            )
 
         if how == "anti":
             indicator_token = generate_unique_token(
@@ -271,23 +253,6 @@ class DaskLazyFrame:
             )
             return self._from_native_frame(
                 df.loc[df[indicator_token] == "left_only"].drop(columns=[indicator_token])
-            )
-
-        if how == "semi":
-            other_native = (
-                other._native_frame.loc[:, right_on]
-                .rename(  # rename to avoid creating extra columns in join
-                    columns=dict(zip(right_on, left_on))  # type: ignore[arg-type]
-                )
-                .drop_duplicates()  # avoids potential rows duplication from inner join
-            )
-            return self._from_native_frame(
-                self._native_frame.merge(
-                    other_native,
-                    how="inner",
-                    left_on=left_on,
-                    right_on=left_on,
-                )
             )
 
         if how == "left":
