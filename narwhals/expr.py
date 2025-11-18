@@ -3504,7 +3504,7 @@ class ExprNameNamespace:
         self._expr = expr
 
     def keep(self: Self) -> Expr:
-        r"""
+        """
         Keep the original root name of the expression.
 
         Notes:
