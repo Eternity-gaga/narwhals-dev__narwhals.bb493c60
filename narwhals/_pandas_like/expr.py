@@ -158,7 +158,8 @@ class PandasLikeExpr:
     def __add__(self, other: PandasLikeExpr | Any) -> Self:
         return reuse_series_implementation(self, "__add__", other=other)
 
-    def __radd__(self, other: Any) -> Self:
+    def __radd__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__radd__", other=other)
 
     def __sub__(self, other: PandasLikeExpr | Any) -> Self:
