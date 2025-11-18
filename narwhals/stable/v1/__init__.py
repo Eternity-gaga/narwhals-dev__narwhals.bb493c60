@@ -113,7 +113,44 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
     def __getitem__(self, item: Sequence[int]) -> Self: ...
 
     @overload
-    def __getitem__(self, item: str) -> Series: ...  # type: ignore[overload-overlap]
+    def __getitem__(self, item: str) ->Series:
+        """
+        Select a column by name and return it as a Series.
+
+        Arguments:
+            item: Name of the column to select.
+
+        Returns:
+            Series containing the selected column's data.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals.stable.v1 as nw
+            >>> df_pd = pd.DataFrame({"a": [1, 2], "b": [3, 4]})
+            >>> df_pl = pl.DataFrame({"a": [1, 2], "b": [3, 4]})
+
+            We define a dataframe-agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df["a"]
+
+            We can then pass either pandas or polars to `func`:
+
+            >>> func(df_pd)
+            0    1
+            1    2
+            Name: a, dtype: int64
+            >>> func(df_pl)
+            shape: (2,)
+            Series: 'a' [i64]
+            [
+                1
+                2
+            ]
+        """
+        return super().__getitem__(item)
 
     @overload
     def __getitem__(self, item: Sequence[str]) -> Self: ...
