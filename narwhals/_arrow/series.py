@@ -804,7 +804,8 @@ class ArrowSeriesDateTimeNamespace:
             pc.second(self._arrow_series._native_series)
         )
 
-    def millisecond(self: Self) -> ArrowSeries:
+    def millisecond(self: Self) ->ArrowSeries:
+        """TODO: Implement this function"""
         import pyarrow.compute as pc  # ignore-banned-import()
 
         return self._arrow_series._from_native_series(
