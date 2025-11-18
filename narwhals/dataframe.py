@@ -826,19 +826,6 @@ class DataFrame(BaseFrame[DataFrameT]):
             ]
 
         """
-        if isinstance(item, int):
-            item = [item]
-        if (
-            isinstance(item, tuple)
-            and len(item) == 2
-            and (isinstance(item[0], (str, int)))
-        ):
-            msg = (
-                f"Expected str or slice, got: {type(item)}.\n\n"
-                "Hint: if you were trying to get a single element out of a "
-                "dataframe, use `DataFrame.item`."
-            )
-            raise TypeError(msg)
         if (
             isinstance(item, tuple)
             and len(item) == 2
@@ -852,17 +839,6 @@ class DataFrame(BaseFrame[DataFrameT]):
                 self._compliant_frame[item],
                 level=self._level,
             )
-
-        elif (
-            is_sequence_but_not_str(item)
-            or isinstance(item, slice)
-            or (is_numpy_array(item) and item.ndim == 1)
-        ):
-            return self._from_compliant_dataframe(self._compliant_frame[item])
-
-        else:
-            msg = f"Expected str or slice, got: {type(item)}"
-            raise TypeError(msg)
 
     def __contains__(self, key: str) -> bool:
         return key in self.columns
