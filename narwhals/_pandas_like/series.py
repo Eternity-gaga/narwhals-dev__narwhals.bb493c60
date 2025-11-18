@@ -100,15 +100,19 @@ class PandasLikeSeries:
             self._use_copy_false = False
 
     def __native_namespace__(self: Self) -> ModuleType:
-        if self._implementation in {
-            Implementation.PANDAS,
-            Implementation.MODIN,
-            Implementation.CUDF,
-        }:
-            return self._implementation.to_native_namespace()
-
-        msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
-        raise AssertionError(msg)
+        """Return the native namespace/module for the current implementation."""
+        if self._implementation is Implementation.PANDAS:
+            import pandas
+            return pandas
+        elif self._implementation is Implementation.CUDF:
+            import cudf
+            return cudf
+        elif self._implementation is Implementation.MODIN:
+            import modin.pandas
+            return modin.pandas
+        else:  # pragma: no cover
+            msg = f"Unknown implementation: {self._implementation}"
+            raise AssertionError(msg)
 
     def __narwhals_series__(self) -> Self:
         return self
