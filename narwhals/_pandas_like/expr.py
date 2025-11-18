@@ -158,7 +158,8 @@ class PandasLikeExpr:
     def __add__(self, other: PandasLikeExpr | Any) -> Self:
         return reuse_series_implementation(self, "__add__", other=other)
 
-    def __radd__(self, other: Any) -> Self:
+    def __radd__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__radd__", other=other)
 
     def __sub__(self, other: PandasLikeExpr | Any) -> Self:
@@ -331,7 +332,6 @@ class PandasLikeExpr:
                     "`nw.col('a', 'b')`\n"
                 )
                 raise ValueError(msg)
-            tmp = df.group_by(*keys).agg(self)
             tmp = df.select(*keys).join(
                 tmp, how="left", left_on=keys, right_on=keys, suffix="_right"
             )
