@@ -299,82 +299,63 @@ class ArrowNamespace:
 
 
 class ArrowWhen:
-    def __init__(
-        self,
-        condition: ArrowExpr,
-        backend_version: tuple[int, ...],
-        then_value: Any = None,
-        otherwise_value: Any = None,
-        *,
-        dtypes: DTypes,
-    ) -> None:
-        self._backend_version = backend_version
+
+    def __init__(self, condition: ArrowExpr, backend_version: tuple[int,
+        ...], then_value: Any=None, otherwise_value: Any=None, *, dtypes:
+        DTypes) ->None:
         self._condition = condition
+        self._backend_version = backend_version
+        self._dtypes = dtypes
         self._then_value = then_value
         self._otherwise_value = otherwise_value
-        self._dtypes = dtypes
 
-    def __call__(self, df: ArrowDataFrame) -> list[ArrowSeries]:
-        import pyarrow as pa  # ignore-banned-import
-        import pyarrow.compute as pc  # ignore-banned-import
-
-        from narwhals._arrow.namespace import ArrowNamespace
-        from narwhals._expression_parsing import parse_into_expr
-
-        plx = ArrowNamespace(backend_version=self._backend_version, dtypes=self._dtypes)
-
-        condition = parse_into_expr(self._condition, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        try:
-            value_series = parse_into_expr(self._then_value, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            value_series = condition.__class__._from_iterable(  # type: ignore[call-arg]
-                [self._then_value] * len(condition),
-                name="literal",
+    def __call__(self, df: ArrowDataFrame) ->list[ArrowSeries]:
+        condition_result = self._condition._call(df)[0]
+        if self._then_value is None:
+            raise ValueError("No 'then' value specified")
+        
+        if isinstance(self._then_value, (ArrowExpr, ArrowSeries)):
+            then_result = self._then_value._call(df)[0]
+        else:
+            then_result = ArrowSeries._from_iterable(
+                [self._then_value] * len(df),
+                name="then",
                 backend_version=self._backend_version,
                 dtypes=self._dtypes,
             )
-        value_series = cast(ArrowSeries, value_series)
-
-        value_series_native = value_series._native_series
-        condition_native = condition._native_series.combine_chunks()
-
+            
         if self._otherwise_value is None:
-            otherwise_native = pa.array(
-                [None] * len(condition_native), type=value_series_native.type
-            )
-            return [
-                value_series._from_native_series(
-                    pc.if_else(condition_native, value_series_native, otherwise_native)
-                )
-            ]
-        try:
-            otherwise_series = parse_into_expr(
-                self._otherwise_value, namespace=plx
-            )._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            return [
-                value_series._from_native_series(
-                    pc.if_else(
-                        condition_native, value_series_native, self._otherwise_value
-                    )
-                )
-            ]
+            raise ValueError("No 'otherwise' value specified")
+            
+        if isinstance(self._otherwise_value, (ArrowExpr, ArrowSeries)):
+            otherwise_result = self._otherwise_value._call(df)[0]
         else:
-            otherwise_series = cast(ArrowSeries, otherwise_series)
-            condition = cast(ArrowSeries, condition)
-            return [value_series.zip_with(condition, otherwise_series)]
+            otherwise_result = ArrowSeries._from_iterable(
+                [self._otherwise_value] * len(df),
+                name="otherwise",
+                backend_version=self._backend_version,
+                dtypes=self._dtypes,
+            )
+            
+        result = condition_result._native_series.combine_chunks()
+        then_result = then_result._native_series.combine_chunks()
+        otherwise_result = otherwise_result._native_series.combine_chunks()
+        
+        return [ArrowSeries(
+            result.if_else(then_result, otherwise_result),
+            name="result",
+            backend_version=self._backend_version,
+            dtypes=self._dtypes,
+        )]
 
-    def then(self, value: ArrowExpr | ArrowSeries | Any) -> ArrowThen:
+    def then(self, value: (ArrowExpr | ArrowSeries | Any)) ->ArrowThen:
         self._then_value = value
-
         return ArrowThen(
             self,
-            depth=0,
-            function_name="whenthen",
-            root_names=None,
-            output_names=None,
+            depth=self._condition._depth + 1,
+            function_name="when",
+            root_names=self._condition._root_names,
+            output_names=self._condition._output_names,
             backend_version=self._backend_version,
             dtypes=self._dtypes,
         )
