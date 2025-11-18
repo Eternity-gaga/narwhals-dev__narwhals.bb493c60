@@ -66,7 +66,14 @@ class ArrowDataFrame:
         return self
 
     def __narwhals_lazyframe__(self) -> Self:
-        return self
+        """Convert the eager ArrowDataFrame to a lazy representation."""
+        from narwhals._arrow.lazyframe import ArrowLazyFrame
+    
+        return ArrowLazyFrame(
+            self._native_frame,
+            backend_version=self._backend_version,
+            dtypes=self._dtypes,
+        )
 
     def _from_native_frame(self, df: Any) -> Self:
         return self.__class__(
