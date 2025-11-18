@@ -77,7 +77,8 @@ class PolarsExpr:
     def __rsub__(self, other: Any) -> Self:
         return self._from_native_expr(self._native_expr.__rsub__(extract_native(other)))
 
-    def __mul__(self, other: Any) -> Self:
+    def __mul__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return self._from_native_expr(self._native_expr.__mul__(extract_native(other)))
 
     def __rmul__(self, other: Any) -> Self:
