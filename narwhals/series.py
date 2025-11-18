@@ -1073,7 +1073,7 @@ class Series:
         """
         return self._from_compliant_series(self._compliant_series.diff())
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
         """
         Shift values by `n` positions.
 
