@@ -595,8 +595,20 @@ class ArrowSeries:
     def is_duplicated(self: Self) -> ArrowSeries:
         return self.to_frame().is_duplicated().alias(self.name)
 
-    def is_unique(self: Self) -> ArrowSeries:
-        return self.to_frame().is_unique().alias(self.name)
+    def is_unique(self: Self) ->ArrowSeries:
+        """TODO: Implement this function"""
+        import pyarrow.compute as pc  # ignore-banned-import()
+    
+        # Get value counts
+        value_counts = pc.value_counts(self._native_series)
+        counts = value_counts.field("counts")
+        values = value_counts.field("values")
+    
+        # Create a mask for values that appear exactly once
+        unique_mask = pc.equal(counts, 1)
+    
+        # Map back to original series to indicate which elements are unique
+        return self._from_native_series(pc.is_in(self._native_series, values.filter(unique_mask)))
 
     def is_first_distinct(self: Self) -> Self:
         import numpy as np  # ignore-banned-import
