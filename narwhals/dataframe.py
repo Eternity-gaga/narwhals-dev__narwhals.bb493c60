@@ -154,7 +154,7 @@ class BaseFrame(Generic[FrameT]):
             )
         )
 
-    def filter(self, *predicates: IntoExpr | Iterable[IntoExpr] | list[bool]) -> Self:
+    def filter(self, *predicates: IntoExpr | list[bool]) -> Self:
         if not (
             len(predicates) == 1
             and isinstance(predicates[0], list)
