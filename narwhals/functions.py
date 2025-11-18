@@ -447,10 +447,6 @@ def _get_deps_info() -> dict[str, str]:
 
     from . import __version__
 
-    deps_info = {
-        "narwhals": __version__,
-    }
-
     from importlib.metadata import PackageNotFoundError
     from importlib.metadata import version
 
@@ -458,7 +454,7 @@ def _get_deps_info() -> dict[str, str]:
         try:
             deps_info[modname] = version(modname)
         except PackageNotFoundError:  # noqa: PERF203
-            deps_info[modname] = ""
+            pass
     return deps_info
 
 
