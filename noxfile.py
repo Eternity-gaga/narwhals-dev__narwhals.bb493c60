@@ -22,9 +22,6 @@ def run_common(session: Session, coverage_threshold: float) -> None:
         "--runslow",
     )
     session.run("pytest", "narwhals", "--doctest-modules")
-
-
-@nox.session(python=PYTHON_VERSIONS)  # type: ignore[misc]
 def pytest_coverage(session: Session) -> None:
     if session.python == "3.8":
         coverage_threshold = 85
