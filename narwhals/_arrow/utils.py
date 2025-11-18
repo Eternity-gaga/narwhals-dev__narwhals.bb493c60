@@ -192,14 +192,6 @@ def horizontal_concat(dfs: list[Any]) -> Any:
 
 
 def vertical_concat(dfs: list[Any]) -> Any:
-    """
-    Concatenate (native) DataFrames vertically.
-
-    Should be in namespace.
-    """
-    if not dfs:
-        msg = "No dataframes to concatenate"  # pragma: no cover
-        raise AssertionError(msg)
 
     cols = set(dfs[0].column_names)
     for df in dfs:
@@ -207,8 +199,16 @@ def vertical_concat(dfs: list[Any]) -> Any:
         if cols_current != cols:
             msg = "unable to vstack, column names don't match"
             raise TypeError(msg)
+    if not dfs:
+        msg = "No dataframes to concatenate"  # pragma: no cover
+        raise AssertionError(msg)
 
     import pyarrow as pa  # ignore-banned-import
+    """
+    Concatenate (native) DataFrames vertically.
+
+    Should be in namespace.
+    """
 
     return pa.concat_tables(dfs).combine_chunks()
 
