@@ -319,49 +319,58 @@ class ArrowDataFrame:
 
         return ArrowGroupBy(self, list(keys))
 
-    def join(
-        self,
-        other: Self,
-        *,
-        how: Literal["left", "inner", "outer", "cross", "anti", "semi"] = "inner",
-        left_on: str | list[str] | None,
-        right_on: str | list[str] | None,
-        suffix: str,
-    ) -> Self:
-        how_to_join_map = {
-            "anti": "left anti",
-            "semi": "left semi",
-            "inner": "inner",
-            "left": "left outer",
-        }
+    def join(self, other: Self, *, how: Literal['left', 'inner', 'outer',
+        'cross', 'anti', 'semi']='inner', left_on: (str | list[str] | None),
+        right_on: (str | list[str] | None), suffix: str) ->Self:
+        """Join two DataFrames on specified columns."""
+        import pyarrow as pa
+        import pyarrow.compute as pc
 
-        if how == "cross":
-            plx = self.__narwhals_namespace__()
-            key_token = generate_unique_token(
-                n_bytes=8, columns=[*self.columns, *other.columns]
-            )
+        left_df = self._native_frame
+        right_df = other._native_frame
 
-            return self._from_native_frame(
-                self.with_columns(**{key_token: plx.lit(0, None)})
-                ._native_frame.join(
-                    other.with_columns(**{key_token: plx.lit(0, None)})._native_frame,
-                    keys=key_token,
-                    right_keys=key_token,
-                    join_type="inner",
-                    right_suffix=suffix,
-                )
-                .drop([key_token]),
-            )
+        # Handle column name conflicts
+        common_columns = set(left_df.column_names) & set(right_df.column_names)
+        if left_on is None or right_on is None:
+            # If no join keys specified, use common columns
+            if not common_columns:
+                raise ValueError("No common columns to join on")
+            left_on = right_on = list(common_columns)
+        else:
+            # Convert single column to list
+            left_on = [left_on] if isinstance(left_on, str) else left_on
+            right_on = [right_on] if isinstance(right_on, str) else right_on
 
-        return self._from_native_frame(
-            self._native_frame.join(
-                other._native_frame,
-                keys=left_on,
-                right_keys=right_on,
-                join_type=how_to_join_map[how],
-                right_suffix=suffix,
-            ),
-        )
+        # Handle column name conflicts with suffix
+        right_columns_to_rename = []
+        for col in right_df.column_names:
+            if col in left_df.column_names and col not in right_on:
+                right_columns_to_rename.append(col)
+
+        if right_columns_to_rename:
+            new_names = [f"{col}{suffix}" for col in right_columns_to_rename]
+            right_df = right_df.rename_columns([
+                f"{col}{suffix}" if col in right_columns_to_rename else col
+                for col in right_df.column_names
+            ])
+
+        # Perform the join based on the specified type
+        if how == 'cross':
+            joined = left_df.join(right_df, join_type='full', right_suffix=suffix)
+        elif how == 'inner':
+            joined = left_df.join(right_df, left_on, right_on, join_type='inner')
+        elif how == 'left':
+            joined = left_df.join(right_df, left_on, right_on, join_type='left outer')
+        elif how == 'outer':
+            joined = left_df.join(right_df, left_on, right_on, join_type='full outer')
+        elif how == 'semi':
+            joined = left_df.join(right_df, left_on, right_on, join_type='left semi')
+        elif how == 'anti':
+            joined = left_df.join(right_df, left_on, right_on, join_type='left anti')
+        else:
+            raise ValueError(f"Unknown join type: {how}")
+
+        return self._from_native_frame(joined)
 
     def join_asof(
         self,
