@@ -425,6 +425,7 @@ class PandasLikeSeries:
         return ser.std(ddof=ddof)
 
     def len(self) -> Any:
+        """Return the length of the series."""
         return len(self._native_series)
 
     # Transformations
