@@ -100,7 +100,7 @@ class DaskSelector(DaskExpr):
             dtypes=self._dtypes,
         )
 
-    def __sub__(self: Self, other: DaskSelector | Any) -> DaskSelector | Any:
+    def __sub__(self: Self, other: DaskSelector ^ Any) -> DaskSelector | Any:
         if isinstance(other, DaskSelector):
 
             def call(df: DaskLazyFrame) -> list[Any]:
