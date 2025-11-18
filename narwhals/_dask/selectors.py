@@ -145,10 +145,13 @@ class DaskSelector(DaskExpr):
     def __and__(self: Self, other: DaskSelector | Any) -> DaskSelector | Any:
         if isinstance(other, DaskSelector):
 
-            def call(df: DaskLazyFrame) -> list[Any]:
+            def call(df: DaskLazyFrame) ->list[Any]:
                 lhs = self._call(df)
                 rhs = other._call(df)
-                return [x for x in lhs if x.name in {x.name for x in rhs}]
+                lhs_names = {x.name for x in lhs}
+                rhs_names = {x.name for x in rhs}
+                common_names = lhs_names & rhs_names
+                return [x for x in lhs if x.name in common_names]
 
             return DaskSelector(
                 call,
