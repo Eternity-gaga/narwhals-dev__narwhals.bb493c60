@@ -536,7 +536,11 @@ class Schema(NwSchema):
 @overload
 def _stableify(obj: NwDataFrame[IntoFrameT]) -> DataFrame[IntoFrameT]: ...
 @overload
-def _stableify(obj: NwLazyFrame[IntoFrameT]) -> LazyFrame[IntoFrameT]: ...
+def _stableify(obj: NwLazyFrame[IntoFrameT]) ->LazyFrame[IntoFrameT]:
+    return LazyFrame(
+        obj._compliant_frame,
+        level=obj._level,
+    )
 @overload
 def _stableify(obj: NwSeries) -> Series: ...
 @overload
