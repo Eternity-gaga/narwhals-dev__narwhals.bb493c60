@@ -50,10 +50,14 @@ class ArrowDataFrame:
         self._backend_version = backend_version
         self._dtypes = dtypes
 
-    def __narwhals_namespace__(self) -> ArrowNamespace:
+    def __narwhals_namespace__(self) ->ArrowNamespace:
+        """TODO: Implement this function"""
         from narwhals._arrow.namespace import ArrowNamespace
-
-        return ArrowNamespace(backend_version=self._backend_version, dtypes=self._dtypes)
+    
+        return ArrowNamespace(
+            backend_version=self._backend_version,
+            dtypes=self._dtypes,
+        )
 
     def __native_namespace__(self: Self) -> ModuleType:
         if self._implementation is Implementation.PYARROW:
