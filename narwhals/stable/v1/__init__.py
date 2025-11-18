@@ -1528,11 +1528,40 @@ def mean_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
 
 
 @overload
-def concat(
-    items: Iterable[DataFrame[Any]],
-    *,
-    how: Literal["horizontal", "vertical"] = "vertical",
-) -> DataFrame[Any]: ...
+def concat(items: Iterable[DataFrame[Any]], *, how: Literal['horizontal',
+    'vertical']='vertical') -> DataFrame[Any]:
+    """
+    Concatenate multiple DataFrames into a single DataFrame.
+
+    Arguments:
+        items: DataFrames to concatenate.
+        how: {'vertical', 'horizontal'}
+            * vertical: Stacks DataFrames vertically (row-wise)
+            * horizontal: Stacks DataFrames horizontally (column-wise)
+
+    Returns:
+        A new DataFrame resulting from the concatenation.
+
+    Examples:
+        >>> import pandas as pd
+        >>> import polars as pl
+        >>> import narwhals.stable.v1 as nw
+        >>> df1 = nw.from_native(pd.DataFrame({'a': [1, 2], 'b': [3, 4]}))
+        >>> df2 = nw.from_native(pd.DataFrame({'a': [3, 4], 'b': [5, 6]}))
+        >>> nw.concat([df1, df2])  # vertical concatenation
+           a  b
+        0  1  3
+        1  2  4
+        0  3  5
+        1  4  6
+
+        >>> df3 = nw.from_native(pd.DataFrame({'c': [5, 6], 'd': [7, 8]}))
+        >>> nw.concat([df1, df3], how='horizontal')  # horizontal concatenation
+           a  b  c  d
+        0  1  3  5  7
+        1  2  4  6  8
+    """
+    return _stableify(nw.concat(items, how=how))
 
 
 @overload
