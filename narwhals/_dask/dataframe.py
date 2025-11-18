@@ -202,23 +202,31 @@ class DaskLazyFrame:
             result = native_frame.drop_duplicates(subset=subset, keep=mapped_keep)
         return self._from_native_frame(result)
 
-    def sort(
-        self: Self,
-        by: str | Iterable[str],
-        *more_by: str,
-        descending: bool | Sequence[bool],
-        nulls_last: bool,
-    ) -> Self:
-        flat_keys = flatten([*flatten([by]), *more_by])
-        df = self._native_frame
-        if isinstance(descending, bool):
-            ascending: bool | list[bool] = not descending
+    def sort(self: Self, by: (str | Iterable[str]), *more_by: str, descending:
+        (bool | Sequence[bool]), nulls_last: bool) ->Self:
+        """TODO: Implement this function"""
+        # Combine all sort columns
+        if isinstance(by, str):
+            by = [by]
         else:
-            ascending = [not d for d in descending]
-        na_position = "last" if nulls_last else "first"
-        return self._from_native_frame(
-            df.sort_values(flat_keys, ascending=ascending, na_position=na_position)
+            by = list(by)
+        by.extend(more_by)
+    
+        # Handle descending parameter
+        if isinstance(descending, bool):
+            descending = [descending] * len(by)
+    
+        # Set na_position based on nulls_last
+        na_position = 'last' if nulls_last else 'first'
+    
+        # Perform the sort
+        sorted_df = self._native_frame.sort_values(
+            by=by,
+            ascending=[not d for d in descending],
+            na_position=na_position
         )
+    
+        return self._from_native_frame(sorted_df)
 
     def join(
         self: Self,
