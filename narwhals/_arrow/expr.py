@@ -311,7 +311,8 @@ class ArrowExpr:
     def is_unique(self: Self) -> Self:
         return reuse_series_implementation(self, "is_unique")
 
-    def is_first_distinct(self: Self) -> Self:
+    def is_first_distinct(self: Self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "is_first_distinct")
 
     def is_last_distinct(self: Self) -> Self:
