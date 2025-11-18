@@ -210,7 +210,8 @@ class PolarsDataFrame:
 
         return PolarsGroupBy(self, list(by))
 
-    def with_row_index(self, name: str) -> Any:
+    def with_row_index(self, name: str) ->Any:
+        """TODO: Implement this function"""
         if self._backend_version < (0, 20, 4):  # pragma: no cover
             return self._from_native_frame(self._native_frame.with_row_count(name))
         return self._from_native_frame(self._native_frame.with_row_index(name))
