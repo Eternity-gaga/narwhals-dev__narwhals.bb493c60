@@ -119,10 +119,8 @@ class PandasLikeExpr:
             dtypes=dtypes,
         )
 
-    def cast(
-        self,
-        dtype: Any,
-    ) -> Self:
+    def cast(self, dtype: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "cast", dtype=dtype)
 
     def __eq__(self, other: PandasLikeExpr | Any) -> Self:  # type: ignore[override]
@@ -276,8 +274,9 @@ class PandasLikeExpr:
             self, "sort", descending=descending, nulls_last=nulls_last
         )
 
-    def abs(self) -> Self:
-        return reuse_series_implementation(self, "abs")
+    def abs(self) ->Self:
+        """TODO: Implement this function"""
+        pass
 
     def cum_sum(self) -> Self:
         return reuse_series_implementation(self, "cum_sum")
