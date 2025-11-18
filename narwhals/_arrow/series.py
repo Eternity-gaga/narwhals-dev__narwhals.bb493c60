@@ -835,7 +835,7 @@ class ArrowSeriesDateTimeNamespace:
             pc.day_of_year(self._arrow_series._native_series)
         )
 
-    def total_minutes(self: Self) -> ArrowSeries:
+    def total_minutes(self: Self) ->ArrowSeries:
         import pyarrow as pa  # ignore-banned-import()
         import pyarrow.compute as pc  # ignore-banned-import()
 
@@ -844,12 +844,12 @@ class ArrowSeriesDateTimeNamespace:
 
         unit_to_minutes_factor = {
             "s": 60,  # seconds
-            "ms": 60 * 1e3,  # milli
-            "us": 60 * 1e6,  # micro
-            "ns": 60 * 1e9,  # nano
+            "ms": 60 * 1000,  # milli
+            "us": 60 * 1000 * 1000,  # micro
+            "ns": 60 * 1000 * 1000 * 1000,  # nano
         }
-
         factor = pa.scalar(unit_to_minutes_factor[unit], type=pa.int64())
+
         return self._arrow_series._from_native_series(
             pc.cast(pc.divide(arr, factor), pa.int64())
         )
