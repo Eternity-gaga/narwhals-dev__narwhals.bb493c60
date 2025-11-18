@@ -1667,8 +1667,8 @@ class Expr:
         """
         return self.__class__(lambda plx: self._call(plx).tail(n))
 
-    def round(self, decimals: int = 0) -> Self:
-        r"""
+    def round(self, decimals: int=0) ->Self:
+        """
         Round underlying floating point data by `decimals` digits.
 
         Arguments:
