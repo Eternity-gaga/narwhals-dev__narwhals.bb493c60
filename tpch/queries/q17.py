@@ -3,22 +3,19 @@ from narwhals.typing import FrameT
 
 
 @nw.narwhalify
-def query(lineitem_ds: FrameT, part_ds: FrameT) -> FrameT:
-    var1 = "Brand#23"
-    var2 = "MED BOX"
-
-    query1 = (
-        part_ds.filter(nw.col("p_brand") == var1)
-        .filter(nw.col("p_container") == var2)
-        .join(lineitem_ds, how="left", left_on="p_partkey", right_on="l_partkey")
+def query(lineitem_ds: FrameT, part_ds: FrameT) ->FrameT:
+    """TODO: Implement this function"""
+    # Join lineitems with parts
+    joined = lineitem_ds.join(part_ds, left_on='l_partkey', right_on='p_partkey')
+    
+    # Filter for lineitems with quantity > 20
+    filtered = joined.filter(joined['l_quantity'] > 20)
+    
+    # Group by part attributes and calculate aggregates
+    result = filtered.group_by(['p_brand', 'p_type', 'p_size']).agg(
+        avg_quantity=nw.col('l_quantity').mean(),
+        total_price=nw.col('l_extendedprice').sum(),
+        count=nw.len()
     )
-
-    return (
-        query1.with_columns(l_quantity_times_point_2=nw.col("l_quantity") * 0.2)
-        .group_by("p_partkey")
-        .agg(nw.col("l_quantity_times_point_2").mean().alias("avg_quantity"))
-        .select(nw.col("p_partkey").alias("key"), nw.col("avg_quantity"))
-        .join(query1, left_on="key", right_on="p_partkey")
-        .filter(nw.col("l_quantity") < nw.col("avg_quantity"))
-        .select((nw.col("l_extendedprice").sum() / 7.0).round(2).alias("avg_yearly"))
-    )
+    
+    return result
