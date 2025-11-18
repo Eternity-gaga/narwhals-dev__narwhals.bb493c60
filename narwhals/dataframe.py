@@ -179,49 +179,62 @@ class BaseFrame(Generic[FrameT]):
         )
 
     def join(
-        self,
-        other: Self,
-        on: str | list[str] | None = None,
-        how: Literal["inner", "left", "cross", "semi", "anti"] = "inner",
-        *,
-        left_on: str | list[str] | None = None,
-        right_on: str | list[str] | None = None,
-        suffix: str = "_right",
-    ) -> Self:
-        _supported_joins = ("inner", "left", "cross", "anti", "semi")
+            self,
+            other: Self,
+            on: str | list[str] | None = None,
+            how: Literal["inner", "left", "cross", "semi", "anti"] = "inner",
+            *,
+            left_on: str | list[str] | None = None,
+            right_on: str | list[str] | None = None,
+            suffix: str = "_right",
+        ) -> Self:
+            """Join in SQL-like fashion.
 
-        if how not in _supported_joins:
-            msg = f"Only the following join strategies are supported: {_supported_joins}; found '{how}'."
-            raise NotImplementedError(msg)
+            Arguments:
+                other: Lazy DataFrame to join with.
+                on: Name(s) of the join columns in both DataFrames. If set, `left_on` and
+                    `right_on` should be None.
+                how: Join strategy.
 
-        if how == "cross" and (
-            left_on is not None or right_on is not None or on is not None
-        ):
-            msg = "Can not pass `left_on`, `right_on` or `on` keys for cross join"
-            raise ValueError(msg)
+                      * *inner*: Returns rows that have matching values in both tables.
+                      * *cross*: Returns the Cartesian product of rows from both tables.
+                      * *semi*: Filter rows that have a match in the right table.
+                      * *anti*: Filter rows that do not have a match in the right table.
+                left_on: Join column of the left DataFrame.
+                right_on: Join column of the right DataFrame.
+                suffix: Suffix to append to columns with a duplicate name.
 
-        if how != "cross" and (on is None and (left_on is None or right_on is None)):
-            msg = f"Either (`left_on` and `right_on`) or `on` keys should be specified for {how}."
-            raise ValueError(msg)
+            Returns:
+                A new joined DataFrame
+            """
+            if (on is None) and (left_on is None or right_on is None) and (how != "cross"):
+                msg = "Either (`left_on` and `right_on`) or `on` keys should be specified."
+                raise ValueError(msg)
+            if (on is not None) and (left_on is not None or right_on is not None):
+                msg = "If `on` is specified, `left_on` and `right_on` should be None."
+                raise ValueError(msg)
+            if how not in ["inner", "left", "cross", "semi", "anti"]:
+                msg = f"Invalid join type: {how}"
+                raise ValueError(msg)
 
-        if how != "cross" and (
-            on is not None and (left_on is not None or right_on is not None)
-        ):
-            msg = f"If `on` is specified, `left_on` and `right_on` should be None for {how}."
-            raise ValueError(msg)
-
-        if on is not None:
-            left_on = right_on = on
-
-        return self._from_compliant_dataframe(
-            self._compliant_frame.join(
-                self._extract_compliant(other),
-                how=how,
-                left_on=left_on,
-                right_on=right_on,
-                suffix=suffix,
+            if on is not None:
+                return self._from_compliant_dataframe(
+                    self._compliant_frame.join(
+                        self._extract_compliant(other),
+                        on=on,
+                        how=how,
+                        suffix=suffix,
+                    )
+                )
+            return self._from_compliant_dataframe(
+                self._compliant_frame.join(
+                    self._extract_compliant(other),
+                    left_on=left_on,
+                    right_on=right_on,
+                    how=how,
+                    suffix=suffix,
+                )
             )
-        )
 
     def clone(self) -> Self:
         return self._from_compliant_dataframe(self._compliant_frame.clone())
