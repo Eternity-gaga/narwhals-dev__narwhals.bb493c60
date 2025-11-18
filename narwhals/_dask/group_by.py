@@ -41,14 +41,12 @@ POLARS_TO_DASK_AGGREGATIONS = {
 
 
 class DaskLazyGroupBy:
-    def __init__(self, df: DaskLazyFrame, keys: list[str]) -> None:
+    def __init__(self, df: DaskLazyFrame, keys: list[str]) ->None:
+        """TODO: Implement this function"""
         self._df = df
         self._keys = keys
-        self._grouped = self._df._native_frame.groupby(
-            list(self._keys),
-            dropna=False,
-            observed=True,
-        )
+        self._grouped = df._dataframe.groupby(keys)
+        self._from_native_frame = df._from_native_frame
 
     def agg(
         self,
