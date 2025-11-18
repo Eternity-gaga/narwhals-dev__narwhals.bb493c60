@@ -77,99 +77,109 @@ class ArrowSelectorNamespace:
 
 
 class ArrowSelector(ArrowExpr):
-    def __repr__(self: Self) -> str:  # pragma: no cover
-        return (
-            f"ArrowSelector("
-            f"depth={self._depth}, "
-            f"function_name={self._function_name}, "
-            f"root_names={self._root_names}, "
-            f"output_names={self._output_names}"
-        )
+
+    def __repr__(self: Self) -> str:
+        """TODO: Implement this function"""
+        return f"ArrowSelector(function_name={self._function_name})"
 
     def _to_expr(self: Self) -> ArrowExpr:
+        """TODO: Implement this function"""
         return ArrowExpr(
             self._call,
             depth=self._depth,
             function_name=self._function_name,
             root_names=self._root_names,
             output_names=self._output_names,
+            implementation=self._implementation,
             backend_version=self._backend_version,
             dtypes=self._dtypes,
         )
 
-    def __sub__(self: Self, other: Self | Any) -> ArrowSelector | Any:
-        if isinstance(other, ArrowSelector):
+    def __sub__(self: Self, other: (Self | Any)) -> (ArrowSelector | Any):
+        """TODO: Implement this function"""
+        if not isinstance(other, ArrowSelector):
+            return NotImplemented
 
-            def call(df: ArrowDataFrame) -> list[ArrowSeries]:
-                lhs = self._call(df)
-                rhs = other._call(df)
-                return [x for x in lhs if x.name not in {x.name for x in rhs}]
+        def func(df: ArrowDataFrame) -> list[ArrowSeries]:
+            left = {s.name for s in self._call(df)}
+            right = {s.name for s in other._call(df)}
+            return [df[col] for col in (left - right)]
 
-            return ArrowSelector(
-                call,
-                depth=0,
-                function_name="type_selector",
-                root_names=None,
-                output_names=None,
-                backend_version=self._backend_version,
-                dtypes=self._dtypes,
-            )
-        else:
-            return self._to_expr() - other
+        return ArrowSelector(
+            func,
+            depth=max(self._depth, other._depth) + 1,
+            function_name="selector_diff",
+            root_names=None,
+            output_names=None,
+            backend_version=self._backend_version,
+            dtypes=self._dtypes,
+        )
 
-    def __or__(self: Self, other: Self | Any) -> ArrowSelector | Any:
-        if isinstance(other, ArrowSelector):
+    def __or__(self: Self, other: (Self | Any)) -> (ArrowSelector | Any):
+        """TODO: Implement this function"""
+        if not isinstance(other, ArrowSelector):
+            return NotImplemented
 
-            def call(df: ArrowDataFrame) -> list[ArrowSeries]:
-                lhs = self._call(df)
-                rhs = other._call(df)
-                return [x for x in lhs if x.name not in {x.name for x in rhs}] + rhs
+        def func(df: ArrowDataFrame) -> list[ArrowSeries]:
+            left = {s.name for s in self._call(df)}
+            right = {s.name for s in other._call(df)}
+            return [df[col] for col in (left | right)]
 
-            return ArrowSelector(
-                call,
-                depth=0,
-                function_name="type_selector",
-                root_names=None,
-                output_names=None,
-                backend_version=self._backend_version,
-                dtypes=self._dtypes,
-            )
-        else:
-            return self._to_expr() | other
+        return ArrowSelector(
+            func,
+            depth=max(self._depth, other._depth) + 1,
+            function_name="selector_union",
+            root_names=None,
+            output_names=None,
+            backend_version=self._backend_version,
+            dtypes=self._dtypes,
+        )
 
-    def __and__(self: Self, other: Self | Any) -> ArrowSelector | Any:
-        if isinstance(other, ArrowSelector):
+    def __and__(self: Self, other: (Self | Any)) -> (ArrowSelector | Any):
+        """TODO: Implement this function"""
+        if not isinstance(other, ArrowSelector):
+            return NotImplemented
 
-            def call(df: ArrowDataFrame) -> list[ArrowSeries]:
-                lhs = self._call(df)
-                rhs = other._call(df)
-                return [x for x in lhs if x.name in {x.name for x in rhs}]
+        def func(df: ArrowDataFrame) -> list[ArrowSeries]:
+            left = {s.name for s in self._call(df)}
+            right = {s.name for s in other._call(df)}
+            return [df[col] for col in (left & right)]
 
-            return ArrowSelector(
-                call,
-                depth=0,
-                function_name="type_selector",
-                root_names=None,
-                output_names=None,
-                backend_version=self._backend_version,
-                dtypes=self._dtypes,
-            )
-        else:
-            return self._to_expr() & other
+        return ArrowSelector(
+            func,
+            depth=max(self._depth, other._depth) + 1,
+            function_name="selector_intersection",
+            root_names=None,
+            output_names=None,
+            backend_version=self._backend_version,
+            dtypes=self._dtypes,
+        )
 
     def __invert__(self: Self) -> ArrowSelector:
-        return (
-            ArrowSelectorNamespace(
-                backend_version=self._backend_version, dtypes=self._dtypes
-            ).all()
-            - self
+        """TODO: Implement this function"""
+        def func(df: ArrowDataFrame) -> list[ArrowSeries]:
+            selected = {s.name for s in self._call(df)}
+            all_cols = set(df.columns)
+            return [df[col] for col in (all_cols - selected)]
+
+        return ArrowSelector(
+            func,
+            depth=self._depth + 1,
+            function_name="selector_complement",
+            root_names=None,
+            output_names=None,
+            backend_version=self._backend_version,
+            dtypes=self._dtypes,
         )
 
     def __rsub__(self: Self, other: Any) -> NoReturn:
+        """TODO: Implement this function"""
         raise NotImplementedError
 
     def __rand__(self: Self, other: Any) -> NoReturn:
+        """TODO: Implement this function"""
         raise NotImplementedError
 
     def __ror__(self: Self, other: Any) -> NoReturn:
+        """TODO: Implement this function"""
         raise NotImplementedError
