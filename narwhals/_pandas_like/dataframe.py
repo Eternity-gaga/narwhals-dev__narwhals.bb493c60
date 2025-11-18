@@ -693,8 +693,9 @@ class PandasLikeDataFrame:
             dtypes=self._dtypes,
         )
 
-    def is_empty(self: Self) -> bool:
-        return self._native_frame.empty  # type: ignore[no-any-return]
+    def is_empty(self: Self) ->bool:
+        """TODO: Implement this function"""
+        return self._native_frame.shape[0] == 0 or self._native_frame.shape[1] == 0
 
     def is_unique(self: Self) -> PandasLikeSeries:
         from narwhals._pandas_like.series import PandasLikeSeries
