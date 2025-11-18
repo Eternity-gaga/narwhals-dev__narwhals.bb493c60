@@ -226,8 +226,6 @@ class PolarsSeries:
             import polars as pl  # ignore-banned-import()
 
             value_name_ = name or ("proportion" if normalize else "count")
-
-            result = self._native_series.value_counts(sort=sort, parallel=parallel)
             result = result.select(
                 **{
                     (self._native_series.name): pl.col(self._native_series.name),
