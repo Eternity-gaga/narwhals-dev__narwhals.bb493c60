@@ -360,7 +360,7 @@ class DataFrame(BaseFrame[DataFrameT]):
             + "┘"
         )
 
-    def __arrow_c_stream__(self, requested_schema: object | None = None) -> object:
+    def __arrow_c_stream__(self, requested_schema: None | object = None) -> object:
         """
         Export a DataFrame via the Arrow PyCapsule Interface.
 
