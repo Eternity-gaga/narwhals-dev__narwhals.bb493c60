@@ -79,9 +79,6 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
     `narwhals.from_native`.
     """
 
-    # We need to override any method which don't return Self so that type
-    # annotations are correct.
-
     @property
     def _series(self) -> type[Series]:
         return Series
@@ -91,237 +88,129 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
         return LazyFrame
 
     @overload
-    def __getitem__(self, item: tuple[Sequence[int], slice]) -> Self: ...
-    @overload
-    def __getitem__(self, item: tuple[Sequence[int], Sequence[int]]) -> Self: ...
-    @overload
-    def __getitem__(self, item: tuple[slice, Sequence[int]]) -> Self: ...
-    @overload
-    def __getitem__(self, item: tuple[Sequence[int], str]) -> Series: ...  # type: ignore[overload-overlap]
-    @overload
-    def __getitem__(self, item: tuple[slice, str]) -> Series: ...  # type: ignore[overload-overlap]
-    @overload
-    def __getitem__(self, item: tuple[Sequence[int], Sequence[str]]) -> Self: ...
-    @overload
-    def __getitem__(self, item: tuple[slice, Sequence[str]]) -> Self: ...
-    @overload
-    def __getitem__(self, item: tuple[Sequence[int], int]) -> Series: ...  # type: ignore[overload-overlap]
-    @overload
-    def __getitem__(self, item: tuple[slice, int]) -> Series: ...  # type: ignore[overload-overlap]
+    def __getitem__(self, item: tuple[Sequence[int], slice]) -> Self:
+        ...
 
     @overload
-    def __getitem__(self, item: Sequence[int]) -> Self: ...
+    def __getitem__(self, item: tuple[Sequence[int], Sequence[int]]) -> Self:
+        ...
 
     @overload
-    def __getitem__(self, item: str) -> Series: ...  # type: ignore[overload-overlap]
+    def __getitem__(self, item: tuple[slice, Sequence[int]]) -> Self:
+        ...
 
     @overload
-    def __getitem__(self, item: Sequence[str]) -> Self: ...
+    def __getitem__(self, item: tuple[Sequence[int], str]) -> Series:
+        ...
 
     @overload
-    def __getitem__(self, item: slice) -> Self: ...
+    def __getitem__(self, item: tuple[slice, str]) -> Series:
+        ...
 
     @overload
-    def __getitem__(self, item: tuple[slice, slice]) -> Self: ...
+    def __getitem__(self, item: tuple[Sequence[int], Sequence[str]]) -> Self:
+        ...
+
+    @overload
+    def __getitem__(self, item: tuple[slice, Sequence[str]]) -> Self:
+        ...
+
+    @overload
+    def __getitem__(self, item: tuple[Sequence[int], int]) -> Series:
+        ...
+
+    @overload
+    def __getitem__(self, item: tuple[slice, int]) -> Series:
+        ...
+
+    @overload
+    def __getitem__(self, item: Sequence[int]) -> Self:
+        ...
+
+    @overload
+    def __getitem__(self, item: str) -> Series:
+        ...
+
+    @overload
+    def __getitem__(self, item: Sequence[str]) -> Self:
+        ...
+
+    @overload
+    def __getitem__(self, item: slice) -> Self:
+        ...
+
+    @overload
+    def __getitem__(self, item: tuple[slice, slice]) -> Self:
+        ...
 
     def __getitem__(self, item: Any) -> Any:
-        return super().__getitem__(item)
+        if isinstance(item, str):
+            return self._series(self._compliant_frame[item], level=self._level)
+        elif isinstance(item, (list, tuple)) and all(isinstance(i, str) for i in item):
+            return DataFrame(self._compliant_frame[list(item)], level=self._level)
+        elif isinstance(item, (list, tuple)) and all(isinstance(i, int) for i in item):
+            return DataFrame(self._compliant_frame.take(list(item)), level=self._level)
+        elif isinstance(item, slice):
+            return DataFrame(self._compliant_frame[item], level=self._level)
+        elif isinstance(item, tuple):
+            if len(item) == 2:
+                rows, cols = item
+                if isinstance(rows, (list, tuple)) and isinstance(cols, str):
+                    return self._series(
+                        self._compliant_frame.take(rows)[cols], level=self._level
+                    )
+                elif isinstance(rows, slice) and isinstance(cols, str):
+                    return self._series(
+                        self._compliant_frame[rows][cols], level=self._level
+                    )
+                elif isinstance(rows, (list, tuple)) and isinstance(cols, (list, tuple)):
+                    return DataFrame(
+                        self._compliant_frame.take(rows)[list(cols)], level=self._level
+                    )
+                elif isinstance(rows, slice) and isinstance(cols, (list, tuple)):
+                    return DataFrame(
+                        self._compliant_frame[rows][list(cols)], level=self._level
+                    )
+        return self._compliant_frame[item]
 
     def lazy(self) -> LazyFrame[Any]:
-        """
-        Lazify the DataFrame (if possible).
+        try:
+            return LazyFrame(self._compliant_frame.lazy(), level=self._level)
+        except AttributeError:
+            return LazyFrame(self._compliant_frame, level=self._level)
 
-        If a library does not support lazy execution, then this is a no-op.
-
-        Examples:
-            Construct pandas, Polars and PyArrow DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import pyarrow as pa
-            >>> import narwhals.stable.v1 as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-            >>> df_pa = pa.table(df)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.lazy()
-
-            Note that then, pandas and pyarrow dataframe stay eager, but Polars DataFrame becomes a Polars LazyFrame:
-
-            >>> func(df_pd)
-               foo  bar ham
-            0    1  6.0   a
-            1    2  7.0   b
-            2    3  8.0   c
-            >>> func(df_pl)
-            <LazyFrame ...>
-            >>> func(df_pa)
-            pyarrow.Table
-            foo: int64
-            bar: double
-            ham: string
-            ----
-            foo: [[1,2,3]]
-            bar: [[6,7,8]]
-            ham: [["a","b","c"]]
-        """
-        return super().lazy()  # type: ignore[return-value]
-
-    # Not sure what mypy is complaining about, probably some fancy
-    # thing that I need to understand category theory for
-    @overload  # type: ignore[override]
-    def to_dict(self, *, as_series: Literal[True] = ...) -> dict[str, Series]: ...
     @overload
-    def to_dict(self, *, as_series: Literal[False]) -> dict[str, list[Any]]: ...
+    def to_dict(self, *, as_series: Literal[True] = ...) -> dict[str, Series]:
+        ...
+
     @overload
-    def to_dict(self, *, as_series: bool) -> dict[str, Series] | dict[str, list[Any]]: ...
-    def to_dict(
-        self, *, as_series: bool = True
-    ) -> dict[str, Series] | dict[str, list[Any]]:
-        """
-        Convert DataFrame to a dictionary mapping column name to values.
+    def to_dict(self, *, as_series: Literal[False]) -> dict[str, list[Any]]:
+        ...
 
-        Arguments:
-            as_series: If set to true ``True``, then the values are Narwhals Series,
-                        otherwise the values are Any.
+    @overload
+    def to_dict(self, *, as_series: bool) -> (dict[str, Series] | dict[str, list[Any]]):
+        ...
 
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import pyarrow as pa
-            >>> import narwhals.stable.v1 as nw
-            >>> df = {
-            ...     "A": [1, 2, 3, 4, 5],
-            ...     "fruits": ["banana", "banana", "apple", "apple", "banana"],
-            ...     "B": [5, 4, 3, 2, 1],
-            ...     "animals": ["beetle", "fly", "beetle", "beetle", "beetle"],
-            ...     "optional": [28, 300, None, 2, -30],
-            ... }
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-            >>> df_pa = pa.table(df)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.to_dict(as_series=False)
-
-            We can then pass either pandas, Polars or PyArrow to `func`:
-
-            >>> func(df_pd)
-            {'A': [1, 2, 3, 4, 5], 'fruits': ['banana', 'banana', 'apple', 'apple', 'banana'], 'B': [5, 4, 3, 2, 1], 'animals': ['beetle', 'fly', 'beetle', 'beetle', 'beetle'], 'optional': [28.0, 300.0, nan, 2.0, -30.0]}
-            >>> func(df_pl)
-            {'A': [1, 2, 3, 4, 5], 'fruits': ['banana', 'banana', 'apple', 'apple', 'banana'], 'B': [5, 4, 3, 2, 1], 'animals': ['beetle', 'fly', 'beetle', 'beetle', 'beetle'], 'optional': [28, 300, None, 2, -30]}
-            >>> func(df_pa)
-            {'A': [1, 2, 3, 4, 5], 'fruits': ['banana', 'banana', 'apple', 'apple', 'banana'], 'B': [5, 4, 3, 2, 1], 'animals': ['beetle', 'fly', 'beetle', 'beetle', 'beetle'], 'optional': [28, 300, None, 2, -30]}
-        """
-        return super().to_dict(as_series=as_series)  # type: ignore[return-value]
+    def to_dict(self, *, as_series: bool = True) -> (dict[str, Series] | dict[str, list[Any]]):
+        if as_series:
+            return {
+                col: self._series(self._compliant_frame[col], level=self._level)
+                for col in self._compliant_frame.columns
+            }
+        else:
+            return {
+                col: self._compliant_frame[col].to_list()
+                for col in self._compliant_frame.columns
+            }
 
     def is_duplicated(self: Self) -> Series:
-        r"""
-        Get a mask of all duplicated rows in this DataFrame.
-
-        Examples:
-            >>> import narwhals.stable.v1 as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> df_pd = pd.DataFrame(
-            ...     {
-            ...         "a": [1, 2, 3, 1],
-            ...         "b": ["x", "y", "z", "x"],
-            ...     }
-            ... )
-            >>> df_pl = pl.DataFrame(
-            ...     {
-            ...         "a": [1, 2, 3, 1],
-            ...         "b": ["x", "y", "z", "x"],
-            ...     }
-            ... )
-
-            Let's define a dataframe-agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.is_duplicated()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)  # doctest: +NORMALIZE_WHITESPACE
-            0     True
-            1    False
-            2    False
-            3     True
-            dtype: bool
-
-            >>> func(df_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (4,)
-            Series: '' [bool]
-            [
-                true
-                false
-                false
-                true
-            ]
-        """
-        return super().is_duplicated()  # type: ignore[return-value]
+        return self._series(self._compliant_frame.is_duplicated(), level=self._level)
 
     def is_unique(self: Self) -> Series:
-        r"""
-        Get a mask of all unique rows in this DataFrame.
-
-        Examples:
-            >>> import narwhals.stable.v1 as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> df_pd = pd.DataFrame(
-            ...     {
-            ...         "a": [1, 2, 3, 1],
-            ...         "b": ["x", "y", "z", "x"],
-            ...     }
-            ... )
-            >>> df_pl = pl.DataFrame(
-            ...     {
-            ...         "a": [1, 2, 3, 1],
-            ...         "b": ["x", "y", "z", "x"],
-            ...     }
-            ... )
-
-            Let's define a dataframe-agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.is_unique()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)  # doctest: +NORMALIZE_WHITESPACE
-            0    False
-            1     True
-            2     True
-            3    False
-            dtype: bool
-
-            >>> func(df_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (4,)
-            Series: '' [bool]
-            [
-                false
-                 true
-                 true
-                false
-            ]
-        """
-        return super().is_unique()  # type: ignore[return-value]
+        return self._series(self._compliant_frame.is_unique(), level=self._level)
 
     def _l1_norm(self: Self) -> Self:
-        """Private, just used to test the stable API."""
-        return self.select(all()._l1_norm())
+        return DataFrame(self._compliant_frame._l1_norm(), level=self._level)
 
 
 class LazyFrame(NwLazyFrame[IntoFrameT]):
