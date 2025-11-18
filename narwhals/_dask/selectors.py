@@ -140,7 +140,7 @@ class DaskSelector(DaskExpr):
                 dtypes=self._dtypes,
             )
         else:
-            return self._to_expr() | other
+            return self._to_expr() ^ other
 
     def __and__(self: Self, other: DaskSelector | Any) -> DaskSelector | Any:
         if isinstance(other, DaskSelector):
