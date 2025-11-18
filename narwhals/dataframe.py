@@ -346,8 +346,8 @@ class DataFrame(BaseFrame[DataFrameT]):
     def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
         return self._compliant_frame.__array__(dtype, copy=copy)
 
-    def __repr__(self) -> str:  # pragma: no cover
-        header = " Narwhals DataFrame                    "
+    def __repr__(self) -> str:
+        header = " Narwhals DataFrame                     "
         length = len(header)
         return (
             "┌"
