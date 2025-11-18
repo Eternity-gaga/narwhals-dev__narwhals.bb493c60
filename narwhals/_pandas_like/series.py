@@ -73,63 +73,38 @@ PANDAS_TO_NUMPY_DTYPE_MISSING = {
 
 
 class PandasLikeSeries:
-    def __init__(
-        self,
-        native_series: Any,
-        *,
-        implementation: Implementation,
-        backend_version: tuple[int, ...],
-        dtypes: DTypes,
-    ) -> None:
-        self._name = native_series.name
+
+    def __init__(self, native_series: Any, *, implementation:
+        Implementation, backend_version: tuple[int, ...], dtypes: DTypes
+        ) ->None:
         self._native_series = native_series
         self._implementation = implementation
         self._backend_version = backend_version
         self._dtypes = dtypes
 
-        # In pandas, copy-on-write becomes the default in version 3.
-        # So, before that, we need to explicitly avoid unnecessary
-        # copies by using `copy=False` sometimes.
-        if self._implementation is Implementation.PANDAS and self._backend_version < (
-            3,
-            0,
-            0,
-        ):
-            self._use_copy_false = True
-        else:
-            self._use_copy_false = False
+    def __native_namespace__(self: Self) ->ModuleType:
+        return self._implementation.value
 
-    def __native_namespace__(self: Self) -> ModuleType:
-        if self._implementation in {
-            Implementation.PANDAS,
-            Implementation.MODIN,
-            Implementation.CUDF,
-        }:
-            return self._implementation.to_native_namespace()
-
-        msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
-        raise AssertionError(msg)
-
-    def __narwhals_series__(self) -> Self:
+    def __narwhals_series__(self) ->Self:
         return self
 
     @overload
-    def __getitem__(self, idx: int) -> Any: ...
+    def __getitem__(self, idx: int) ->Any:
+        return self._native_series.iloc[idx]
 
     @overload
-    def __getitem__(self, idx: slice | Sequence[int]) -> Self: ...
+    def __getitem__(self, idx: (slice | Sequence[int])) ->Self:
+        return self._from_native_series(self._native_series.iloc[idx])
 
-    def __getitem__(self, idx: int | slice | Sequence[int]) -> Any | Self:
+    def __getitem__(self, idx: (int | slice | Sequence[int])) ->(Any | Self):
         if isinstance(idx, int):
             return self._native_series.iloc[idx]
         return self._from_native_series(self._native_series.iloc[idx])
 
-    def _rename(self, series: Any, name: str) -> Any:
-        if self._use_copy_false:
-            return series.rename(name, copy=False)
-        return series.rename(name)  # pragma: no cover
+    def _rename(self, series: Any, name: str) ->Any:
+        return series.rename(name)
 
-    def _from_native_series(self, series: Any) -> Self:
+    def _from_native_series(self, series: Any) ->Self:
         return self.__class__(
             series,
             implementation=self._implementation,
@@ -138,84 +113,58 @@ class PandasLikeSeries:
         )
 
     @classmethod
-    def _from_iterable(
-        cls: type[Self],
-        data: Iterable[Any],
-        name: str,
-        index: Any,
-        *,
-        implementation: Implementation,
-        backend_version: tuple[int, ...],
-        dtypes: DTypes,
-    ) -> Self:
+    def _from_iterable(cls: type[Self], data: Iterable[Any], name: str,
+        index: Any, *, implementation: Implementation, backend_version:
+        tuple[int, ...], dtypes: DTypes) ->Self:
+        native_series = native_series_from_iterable(
+            data, name=name, index=index, implementation=implementation
+        )
         return cls(
-            native_series_from_iterable(
-                data,
-                name=name,
-                index=index,
-                implementation=implementation,
-            ),
+            native_series,
             implementation=implementation,
             backend_version=backend_version,
             dtypes=dtypes,
         )
 
-    def __len__(self) -> int:
-        return self.shape[0]
+    def __len__(self) ->int:
+        return len(self._native_series)
 
     @property
-    def name(self) -> str:
-        return self._name  # type: ignore[no-any-return]
+    def name(self) ->str:
+        return self._native_series.name
 
     @property
-    def shape(self) -> tuple[int]:
-        return self._native_series.shape  # type: ignore[no-any-return]
+    def shape(self) ->tuple[int]:
+        return (len(self._native_series),)
 
     @property
-    def dtype(self: Self) -> DType:
-        return native_to_narwhals_dtype(self._native_series, self._dtypes)
-
-    def scatter(self, indices: int | Sequence[int], values: Any) -> Self:
-        if isinstance(values, self.__class__):
-            # .copy() is necessary in some pre-2.2 versions of pandas to avoid
-            # `values` also getting modified (!)
-            values = validate_column_comparand(self._native_series.index, values).copy()
-            values = set_axis(
-                values,
-                self._native_series.index[indices],
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
-        s = self._native_series
-        s.iloc[indices] = values
-        s.name = self.name
-        return self._from_native_series(s)
-
-    def cast(
-        self,
-        dtype: Any,
-    ) -> Self:
-        ser = self._native_series
-        dtype = narwhals_to_native_dtype(
-            dtype, ser.dtype, self._implementation, self._backend_version, self._dtypes
+    def dtype(self: Self) ->DType:
+        return native_to_narwhals_dtype(
+            self._native_series.dtype,
+            implementation=self._implementation,
+            backend_version=self._backend_version,
         )
-        return self._from_native_series(ser.astype(dtype))
 
-    def item(self: Self, index: int | None = None) -> Any:
-        # cuDF doesn't have Series.item().
+    def scatter(self, indices: (int | Sequence[int]), values: Any) ->Self:
+        native_series = self._native_series.copy()
+        native_series.iloc[indices] = values
+        return self._from_native_series(native_series)
+
+    def cast(self, dtype: Any) ->Self:
+        native_dtype = narwhals_to_native_dtype(
+            dtype,
+            implementation=self._implementation,
+            backend_version=self._backend_version,
+        )
+        return self._from_native_series(self._native_series.astype(native_dtype))
+
+    def item(self: Self, index: (int | None)=None) ->Any:
         if index is None:
-            if len(self) != 1:
-                msg = (
-                    "can only call '.item()' if the Series is of length 1,"
-                    f" or an explicit index is provided (Series is of length {len(self)})"
-                )
-                raise ValueError(msg)
-            return self._native_series.iloc[0]
+            return self._native_series.item()
         return self._native_series.iloc[index]
 
-    def to_frame(self) -> PandasLikeDataFrame:
+    def to_frame(self) ->PandasLikeDataFrame:
         from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
         return PandasLikeDataFrame(
             self._native_series.to_frame(),
             implementation=self._implementation,
@@ -223,475 +172,319 @@ class PandasLikeSeries:
             dtypes=self._dtypes,
         )
 
-    def to_list(self) -> Any:
-        return self._native_series.to_list()
+    def to_list(self) ->Any:
+        return self._native_series.tolist()
 
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> PandasLikeSeries:
-        ser = self._native_series
-        if closed == "left":
-            res = ser.ge(lower_bound) & ser.lt(upper_bound)
-        elif closed == "right":
-            res = ser.gt(lower_bound) & ser.le(upper_bound)
-        elif closed == "none":
-            res = ser.gt(lower_bound) & ser.lt(upper_bound)
-        elif closed == "both":
-            res = ser.ge(lower_bound) & ser.le(upper_bound)
-        else:  # pragma: no cover
-            raise AssertionError
-        return self._from_native_series(res)
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str='both'
+        ) ->PandasLikeSeries:
+        if closed == 'both':
+            mask = (self._native_series >= lower_bound) & (self._native_series <= upper_bound)
+        elif closed == 'left':
+            mask = (self._native_series >= lower_bound) & (self._native_series < upper_bound)
+        elif closed == 'right':
+            mask = (self._native_series > lower_bound) & (self._native_series <= upper_bound)
+        else:  # 'none'
+            mask = (self._native_series > lower_bound) & (self._native_series < upper_bound)
+        return self._from_native_series(mask)
 
-    def is_in(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        res = ser.isin(other)
-        return self._from_native_series(res)
+    def is_in(self, other: Any) ->PandasLikeSeries:
+        if hasattr(other, '_native_series'):
+            other = other._native_series
+        return self._from_native_series(self._native_series.isin(other))
 
-    def arg_true(self) -> PandasLikeSeries:
-        ser = self._native_series
-        result = ser.__class__(range(len(ser)), name=ser.name, index=ser.index).loc[ser]
-        return self._from_native_series(result)
+    def arg_true(self) ->PandasLikeSeries:
+        return self._from_native_series(
+            self._native_series[self._native_series].index.to_series()
+        )
 
-    # Binary comparisons
+    def filter(self, other: Any) ->PandasLikeSeries:
+        if hasattr(other, '_native_series'):
+            other = other._native_series
+        return self._from_native_series(self._native_series[other])
 
-    def filter(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        if not (isinstance(other, list) and all(isinstance(x, bool) for x in other)):
-            other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.loc[other], ser.name))
+    def __eq__(self, other: object) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series == other)
 
-    def __eq__(self, other: object) -> PandasLikeSeries:  # type: ignore[override]
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__eq__(other), ser.name))
+    def __ne__(self, other: object) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series != other)
 
-    def __ne__(self, other: object) -> PandasLikeSeries:  # type: ignore[override]
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__ne__(other), ser.name))
+    def __ge__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series >= other)
 
-    def __ge__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__ge__(other), ser.name))
+    def __gt__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series > other)
 
-    def __gt__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__gt__(other), ser.name))
+    def __le__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series <= other)
 
-    def __le__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__le__(other), ser.name))
+    def __lt__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series < other)
 
-    def __lt__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__lt__(other), ser.name))
+    def __and__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series & other)
 
-    def __and__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__and__(other), ser.name))
+    def __rand__(self, other: Any) ->PandasLikeSeries:
+        return self.__and__(other)
 
-    def __rand__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__rand__(other), ser.name))
+    def __or__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series | other)
 
-    def __or__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__or__(other), ser.name))
+    def __ror__(self, other: Any) ->PandasLikeSeries:
+        return self.__or__(other)
 
-    def __ror__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__ror__(other), ser.name))
+    def __add__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series + other)
 
-    def __add__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__add__(other), ser.name))
+    def __radd__(self, other: Any) ->PandasLikeSeries:
+        return self.__add__(other)
 
-    def __radd__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__radd__(other), ser.name))
+    def __sub__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series - other)
 
-    def __sub__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__sub__(other), ser.name))
+    def __rsub__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(other - self._native_series)
 
-    def __rsub__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__rsub__(other), ser.name))
+    def __mul__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series * other)
 
-    def __mul__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__mul__(other), ser.name))
+    def __rmul__(self, other: Any) ->PandasLikeSeries:
+        return self.__mul__(other)
 
-    def __rmul__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__rmul__(other), ser.name))
+    def __truediv__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series / other)
 
-    def __truediv__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__truediv__(other), ser.name))
+    def __rtruediv__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(other / self._native_series)
 
-    def __rtruediv__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__rtruediv__(other), ser.name))
+    def __floordiv__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series // other)
 
-    def __floordiv__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__floordiv__(other), ser.name))
+    def __rfloordiv__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(other // self._native_series)
 
-    def __rfloordiv__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__rfloordiv__(other), ser.name))
+    def __pow__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series ** other)
 
-    def __pow__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__pow__(other), ser.name))
+    def __rpow__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(other ** self._native_series)
 
-    def __rpow__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__rpow__(other), ser.name))
+    def __mod__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(self._native_series % other)
 
-    def __mod__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__mod__(other), ser.name))
+    def __rmod__(self, other: Any) ->PandasLikeSeries:
+        other = validate_column_comparand(self, other)
+        return self._from_native_series(other % self._native_series)
 
-    def __rmod__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__rmod__(other), ser.name))
+    def __invert__(self: PandasLikeSeries) ->PandasLikeSeries:
+        return self._from_native_series(~self._native_series)
 
-    # Unary
+    def any(self) ->Any:
+        return self._native_series.any()
 
-    def __invert__(self: PandasLikeSeries) -> PandasLikeSeries:
-        ser = self._native_series
-        return self._from_native_series(~ser)
+    def all(self) ->Any:
+        return self._native_series.all()
 
-    # Reductions
+    def min(self) ->Any:
+        return self._native_series.min()
 
-    def any(self) -> Any:
-        ser = self._native_series
-        return ser.any()
+    def max(self) ->Any:
+        return self._native_series.max()
 
-    def all(self) -> Any:
-        ser = self._native_series
-        return ser.all()
+    def sum(self) ->Any:
+        return self._native_series.sum()
 
-    def min(self) -> Any:
-        ser = self._native_series
-        return ser.min()
+    def count(self) ->Any:
+        return self._native_series.count()
 
-    def max(self) -> Any:
-        ser = self._native_series
-        return ser.max()
+    def mean(self) ->Any:
+        return self._native_series.mean()
 
-    def sum(self) -> Any:
-        ser = self._native_series
-        return ser.sum()
+    def std(self, *, ddof: int=1) ->Any:
+        return self._native_series.std(ddof=ddof)
 
-    def count(self) -> Any:
-        ser = self._native_series
-        return ser.count()
-
-    def mean(self) -> Any:
-        ser = self._native_series
-        return ser.mean()
-
-    def std(
-        self,
-        *,
-        ddof: int = 1,
-    ) -> Any:
-        ser = self._native_series
-        return ser.std(ddof=ddof)
-
-    def len(self) -> Any:
+    def len(self) ->Any:
         return len(self._native_series)
 
-    # Transformations
+    def is_null(self) ->PandasLikeSeries:
+        return self._from_native_series(self._native_series.isnull())
 
-    def is_null(self) -> PandasLikeSeries:
-        ser = self._native_series
-        return self._from_native_series(ser.isna())
+    def fill_null(self, value: Any) ->PandasLikeSeries:
+        return self._from_native_series(self._native_series.fillna(value))
 
-    def fill_null(self, value: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        return self._from_native_series(ser.fillna(value))
+    def drop_nulls(self) ->PandasLikeSeries:
+        return self._from_native_series(self._native_series.dropna())
 
-    def drop_nulls(self) -> PandasLikeSeries:
-        ser = self._native_series
-        return self._from_native_series(ser.dropna())
+    def n_unique(self) ->int:
+        return self._native_series.nunique()
 
-    def n_unique(self) -> int:
-        ser = self._native_series
-        return ser.nunique(dropna=False)  # type: ignore[no-any-return]
-
-    def sample(
-        self: Self,
-        n: int | None = None,
-        *,
-        fraction: float | None = None,
-        with_replacement: bool = False,
-        seed: int | None = None,
-    ) -> Self:
-        ser = self._native_series
+    def sample(self: Self, n: (int | None)=None, *, fraction: (float | None
+        )=None, with_replacement: bool=False, seed: (int | None)=None) ->Self:
         return self._from_native_series(
-            ser.sample(n=n, frac=fraction, replace=with_replacement, random_state=seed)
+            self._native_series.sample(
+                n=n,
+                frac=fraction,
+                replace=with_replacement,
+                random_state=seed,
+            )
         )
 
-    def abs(self) -> PandasLikeSeries:
+    def abs(self) ->PandasLikeSeries:
         return self._from_native_series(self._native_series.abs())
 
-    def cum_sum(self) -> PandasLikeSeries:
+    def cum_sum(self) ->PandasLikeSeries:
         return self._from_native_series(self._native_series.cumsum())
 
-    def unique(self) -> PandasLikeSeries:
-        return self._from_native_series(
-            self._native_series.__class__(
-                self._native_series.unique(), name=self._native_series.name
-            )
-        )
+    def unique(self) ->PandasLikeSeries:
+        return self._from_native_series(self._native_series.unique())
 
-    def diff(self) -> PandasLikeSeries:
+    def diff(self) ->PandasLikeSeries:
         return self._from_native_series(self._native_series.diff())
 
-    def shift(self, n: int) -> PandasLikeSeries:
+    def shift(self, n: int) ->PandasLikeSeries:
         return self._from_native_series(self._native_series.shift(n))
 
-    def sort(
-        self, *, descending: bool = False, nulls_last: bool = False
-    ) -> PandasLikeSeries:
-        ser = self._native_series
-        na_position = "last" if nulls_last else "first"
-        return self._from_native_series(
-            ser.sort_values(ascending=not descending, na_position=na_position).rename(
-                self.name
+    def sort(self, *, descending: bool=False, nulls_last: bool=False
+        ) ->PandasLikeSeries:
+        ascending = not descending
+        if nulls_last:
+            return self._from_native_series(
+                self._native_series.sort_values(
+                    ascending=ascending,
+                    na_position='last',
+                )
             )
+        return self._from_native_series(
+            self._native_series.sort_values(ascending=ascending)
         )
 
-    def alias(self, name: str) -> Self:
-        ser = self._native_series
-        return self._from_native_series(self._rename(ser, name))
+    def alias(self, name: str) ->Self:
+        return self._from_native_series(self._native_series.rename(name))
 
-    def __array__(self, dtype: Any = None, copy: bool | None = None) -> Any:
-        # pandas used to always return object dtype for nullable dtypes.
-        # So, we intercept __array__ and pass to `to_numpy` ourselves to make
-        # sure an appropriate numpy dtype is returned.
-        return self.to_numpy(dtype=dtype, copy=copy)
+    def __array__(self, dtype: Any=None, copy: (bool | None)=None) ->Any:
+        return self._native_series.__array__(dtype=dtype, copy=copy)
 
-    def to_numpy(self, dtype: Any = None, copy: bool | None = None) -> Any:
-        # the default is meant to be None, but pandas doesn't allow it?
-        # https://numpy.org/doc/stable/reference/generated/numpy.ndarray.__array__.html
-        copy = copy or self._implementation is Implementation.CUDF
-
-        has_missing = self._native_series.isna().any()
-        if (
-            has_missing
-            and str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_MISSING
-        ):
-            if self._implementation is Implementation.PANDAS and self._backend_version < (
-                1,
-            ):  # pragma: no cover
-                kwargs = {}
-            else:
-                kwargs = {"na_value": float("nan")}
-            return self._native_series.to_numpy(
-                dtype=dtype
-                or PANDAS_TO_NUMPY_DTYPE_MISSING[str(self._native_series.dtype)],
-                copy=copy,
-                **kwargs,
-            )
-        if (
-            not has_missing
-            and str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_NO_MISSING
-        ):
-            return self._native_series.to_numpy(
-                dtype=dtype
-                or PANDAS_TO_NUMPY_DTYPE_NO_MISSING[str(self._native_series.dtype)],
-                copy=copy,
-            )
+    def to_numpy(self, dtype: Any=None, copy: (bool | None)=None) ->Any:
         return self._native_series.to_numpy(dtype=dtype, copy=copy)
 
-    def to_pandas(self) -> Any:
-        if self._implementation is Implementation.PANDAS:
-            return self._native_series
-        elif self._implementation is Implementation.CUDF:  # pragma: no cover
-            return self._native_series.to_pandas()
-        elif self._implementation is Implementation.MODIN:  # pragma: no cover
-            return self._native_series._to_pandas()
-        msg = f"Unknown implementation: {self._implementation}"  # pragma: no cover
-        raise AssertionError(msg)
+    def to_pandas(self) ->Any:
+        return self._native_series
 
-    # --- descriptive ---
-    def is_duplicated(self: Self) -> Self:
-        res = self._native_series.duplicated(keep=False)
-        res = self._rename(res, self.name)
-        return self._from_native_series(res)
+    def is_duplicated(self: Self) ->Self:
+        return self._from_native_series(self._native_series.duplicated())
 
-    def is_empty(self: Self) -> bool:
-        return self._native_series.empty  # type: ignore[no-any-return]
+    def is_empty(self: Self) ->bool:
+        return len(self._native_series) == 0
 
-    def is_unique(self: Self) -> Self:
-        res = ~self._native_series.duplicated(keep=False)
-        res = self._rename(res, self.name)
-        return self._from_native_series(res)
+    def is_unique(self: Self) ->Self:
+        return ~self.is_duplicated()
 
-    def null_count(self: Self) -> int:
-        return self._native_series.isna().sum()  # type: ignore[no-any-return]
+    def null_count(self: Self) ->int:
+        return self._native_series.isnull().sum()
 
-    def is_first_distinct(self: Self) -> Self:
-        res = ~self._native_series.duplicated(keep="first")
-        res = self._rename(res, self.name)
-        return self._from_native_series(res)
+    def is_first_distinct(self: Self) ->Self:
+        return self._from_native_series(~self._native_series.duplicated())
 
-    def is_last_distinct(self: Self) -> Self:
-        res = ~self._native_series.duplicated(keep="last")
-        res = self._rename(res, self.name)
-        return self._from_native_series(res)
-
-    def is_sorted(self: Self, *, descending: bool = False) -> bool:
-        if not isinstance(descending, bool):
-            msg = f"argument 'descending' should be boolean, found {type(descending)}"
-            raise TypeError(msg)
-
-        if descending:
-            return self._native_series.is_monotonic_decreasing  # type: ignore[no-any-return]
-        else:
-            return self._native_series.is_monotonic_increasing  # type: ignore[no-any-return]
-
-    def value_counts(
-        self: Self,
-        *,
-        sort: bool = False,
-        parallel: bool = False,
-        name: str | None = None,
-        normalize: bool = False,
-    ) -> PandasLikeDataFrame:
-        """Parallel is unused, exists for compatibility"""
-        from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        index_name_ = "index" if self._name is None else self._name
-        value_name_ = name or ("proportion" if normalize else "count")
-
-        val_count = self._native_series.value_counts(
-            dropna=False,
-            sort=False,
-            normalize=normalize,
-        ).reset_index()
-
-        val_count.columns = [index_name_, value_name_]
-
-        if sort:
-            val_count = val_count.sort_values(value_name_, ascending=False)
-
-        return PandasLikeDataFrame(
-            val_count,
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-            dtypes=self._dtypes,
-        )
-
-    def quantile(
-        self: Self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Any:
-        return self._native_series.quantile(q=quantile, interpolation=interpolation)
-
-    def zip_with(self: Self, mask: Any, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        mask = validate_column_comparand(
-            ser.index, mask, treat_length_one_as_scalar=False
-        )
-        other = validate_column_comparand(ser.index, other)
-        res = ser.where(mask, other)
-        return self._from_native_series(res)
-
-    def head(self: Self, n: int) -> Self:
-        return self._from_native_series(self._native_series.head(n))
-
-    def tail(self: Self, n: int) -> Self:
-        return self._from_native_series(self._native_series.tail(n))
-
-    def round(self: Self, decimals: int) -> Self:
-        return self._from_native_series(self._native_series.round(decimals=decimals))
-
-    def to_dummies(
-        self: Self, *, separator: str = "_", drop_first: bool = False
-    ) -> PandasLikeDataFrame:
-        from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        plx = self.__native_namespace__()
-        series = self._native_series
-        name = str(self._name) if self._name else ""
-        return PandasLikeDataFrame(
-            plx.get_dummies(
-                series,
-                prefix=name,
-                prefix_sep=separator,
-                drop_first=drop_first,
-            ).astype(int),
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-            dtypes=self._dtypes,
-        )
-
-    def gather_every(self: Self, n: int, offset: int = 0) -> Self:
-        return self._from_native_series(self._native_series.iloc[offset::n])
-
-    def clip(
-        self: Self, lower_bound: Any | None = None, upper_bound: Any | None = None
-    ) -> Self:
+    def is_last_distinct(self: Self) ->Self:
         return self._from_native_series(
-            self._native_series.clip(lower_bound, upper_bound)
+            ~self._native_series.duplicated(keep='last')
         )
 
-    def to_arrow(self: Self) -> Any:
-        if self._implementation is Implementation.CUDF:  # pragma: no cover
-            return self._native_series.to_arrow()
+    def is_sorted(self: Self, *, descending: bool=False) ->bool:
+        if descending:
+            return self._native_series.is_monotonic_decreasing
+        return self._native_series.is_monotonic_increasing
 
-        import pyarrow as pa  # ignore-banned-import()
+    def value_counts(self: Self, *, sort: bool=False, parallel: bool=False,
+        name: (str | None)=None, normalize: bool=False) ->PandasLikeDataFrame:
+        counts = self._native_series.value_counts(
+            sort=sort,
+            normalize=normalize,
+        )
+        if name is not None:
+            counts = counts.rename(name)
+        return self._from_native_series(counts).to_frame()
 
-        return pa.Array.from_pandas(self._native_series)
+    def quantile(self: Self, quantile: float, interpolation: Literal[
+        'nearest', 'higher', 'lower', 'midpoint', 'linear']) ->Any:
+        return self._native_series.quantile(
+            q=quantile,
+            interpolation=interpolation,
+        )
 
-    def mode(self: Self) -> Self:
-        native_series = self._native_series
-        result = native_series.mode()
-        result.name = native_series.name
+    def zip_with(self: Self, mask: Any, other: Any) ->PandasLikeSeries:
+        if hasattr(mask, '_native_series'):
+            mask = mask._native_series
+        if hasattr(other, '_native_series'):
+            other = other._native_series
+        result = self._native_series.where(mask, other)
         return self._from_native_series(result)
 
-    def __iter__(self: Self) -> Iterator[Any]:
-        yield from self._native_series.__iter__()
+    def head(self: Self, n: int) ->Self:
+        return self._from_native_series(self._native_series.head(n))
+
+    def tail(self: Self, n: int) ->Self:
+        return self._from_native_series(self._native_series.tail(n))
+
+    def round(self: Self, decimals: int) ->Self:
+        return self._from_native_series(self._native_series.round(decimals))
+
+    def to_dummies(self: Self, *, separator: str='_', drop_first: bool=False
+        ) ->PandasLikeDataFrame:
+        dummies = self._native_series.str.get_dummies(sep=separator)
+        if drop_first:
+            dummies = dummies.iloc[:, 1:]
+        return self._from_native_series(dummies).to_frame()
+
+    def gather_every(self: Self, n: int, offset: int=0) ->Self:
+        mask = [False] * len(self._native_series)
+        for i in range(offset, len(mask), n):
+            mask[i] = True
+        return self._from_native_series(self._native_series[mask])
+
+    def clip(self: Self, lower_bound: (Any | None)=None, upper_bound: (Any |
+        None)=None) ->Self:
+        return self._from_native_series(
+            self._native_series.clip(lower=lower_bound, upper=upper_bound)
+        )
+
+    def to_arrow(self: Self) ->Any:
+        return self._native_series.__arrow_array__()
+
+    def mode(self: Self) ->Self:
+        return self._from_native_series(self._native_series.mode())
+
+    def __iter__(self: Self) ->Iterator[Any]:
+        return iter(self._native_series)
 
     @property
-    def str(self) -> PandasLikeSeriesStringNamespace:
+    def str(self) ->PandasLikeSeriesStringNamespace:
         return PandasLikeSeriesStringNamespace(self)
 
     @property
-    def dt(self) -> PandasLikeSeriesDateTimeNamespace:
+    def dt(self) ->PandasLikeSeriesDateTimeNamespace:
         return PandasLikeSeriesDateTimeNamespace(self)
 
     @property
-    def cat(self) -> PandasLikeSeriesCatNamespace:
+    def cat(self) ->PandasLikeSeriesCatNamespace:
         return PandasLikeSeriesCatNamespace(self)
 
 
