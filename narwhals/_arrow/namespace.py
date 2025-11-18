@@ -184,7 +184,8 @@ class ArrowNamespace:
             output_names=reduce_output_names(parsed_exprs),
         )
 
-    def any_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
+    def any_horizontal(self, *exprs: IntoArrowExpr) ->ArrowExpr:
+        """TODO: Implement this function"""
         parsed_exprs = parse_into_exprs(*exprs, namespace=self)
 
         def func(df: ArrowDataFrame) -> list[ArrowSeries]:
