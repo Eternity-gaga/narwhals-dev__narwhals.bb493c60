@@ -158,7 +158,8 @@ class PandasLikeExpr:
     def __add__(self, other: PandasLikeExpr | Any) -> Self:
         return reuse_series_implementation(self, "__add__", other=other)
 
-    def __radd__(self, other: Any) -> Self:
+    def __radd__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__radd__", other=other)
 
     def __sub__(self, other: PandasLikeExpr | Any) -> Self:
@@ -308,9 +309,8 @@ class PandasLikeExpr:
             seed=seed,
         )
 
-    def alias(self, name: str) -> Self:
-        # Define this one manually, so that we can
-        # override `output_names` and not increase depth
+    def alias(self, name: str) ->Self:
+        """TODO: Implement this function"""
         return self.__class__(
             lambda df: [series.alias(name) for series in self._call(df)],
             depth=self._depth,
