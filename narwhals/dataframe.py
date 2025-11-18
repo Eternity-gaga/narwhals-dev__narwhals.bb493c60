@@ -327,17 +327,18 @@ class DataFrame(BaseFrame[DataFrameT]):
     def _lazyframe(self) -> type[LazyFrame[Any]]:
         return LazyFrame
 
-    def __init__(
-        self,
-        df: Any,
-        *,
-        level: Literal["full", "interchange"],
-    ) -> None:
-        self._level: Literal["full", "interchange"] = level
-        if hasattr(df, "__narwhals_dataframe__"):
-            self._compliant_frame: Any = df.__narwhals_dataframe__()
+    def __init__(self, df: Any, *, level: Literal['full', 'interchange']) ->None:
+        """Initialize the DataFrame with a native dataframe and compliance level.
+    
+        Args:
+            df: The native dataframe to wrap.
+            level: The compliance level ('full' or 'interchange').
+        """
+        self._level = level
+        if hasattr(df, '__narwhals_dataframe__'):
+            self._compliant_frame = df.__narwhals_dataframe__()
         else:  # pragma: no cover
-            msg = f"Expected an object which implements `__narwhals_dataframe__`, got: {type(df)}"
+            msg = f"Expected Polars DataFrame or an object that implements `__narwhals_dataframe__`, got: {type(df)}"
             raise AssertionError(msg)
 
     def __len__(self) -> Any:
