@@ -1597,7 +1597,7 @@ class Series:
             self._compliant_series.__mul__(self._extract_native(other))
         )
 
-    def __rmul__(self, other: object) -> Self:
+    def __rmul__(self, other: object) ->Self:
         return self._from_compliant_series(
             self._compliant_series.__rmul__(self._extract_native(other))
         )
