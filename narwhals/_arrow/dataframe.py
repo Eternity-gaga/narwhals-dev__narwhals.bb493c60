@@ -314,10 +314,23 @@ class ArrowDataFrame:
         df = self._native_frame.__class__.from_arrays(to_concat, names=output_names)
         return self._from_native_frame(df)
 
-    def group_by(self, *keys: str) -> ArrowGroupBy:
+    def group_by(self, *keys: str) ->ArrowGroupBy:
+        """Group the DataFrame by the specified columns.
+    
+        Args:
+            *keys: Column names to group by
+        
+        Returns:
+            ArrowGroupBy: A grouped DataFrame object that can be aggregated
+        """
         from narwhals._arrow.group_by import ArrowGroupBy
-
-        return ArrowGroupBy(self, list(keys))
+    
+        return ArrowGroupBy(
+            self._native_frame,
+            keys=keys,
+            backend_version=self._backend_version,
+            dtypes=self._dtypes,
+        )
 
     def join(
         self,
