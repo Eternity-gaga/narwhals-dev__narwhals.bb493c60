@@ -258,7 +258,8 @@ class ArrowNamespace:
             )
         raise NotImplementedError
 
-    def sum(self, *column_names: str) -> ArrowExpr:
+    def sum(self, *column_names: str) ->ArrowExpr:
+        """Return an expression that sums the specified columns."""
         return ArrowExpr.from_column_names(
             *column_names, backend_version=self._backend_version, dtypes=self._dtypes
         ).sum()
