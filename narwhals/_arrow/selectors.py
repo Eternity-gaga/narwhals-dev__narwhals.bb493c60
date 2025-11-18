@@ -52,7 +52,8 @@ class ArrowSelectorNamespace:
             ],
         )
 
-    def categorical(self: Self) -> ArrowSelector:
+    def categorical(self: Self) ->ArrowSelector:
+        """TODO: Implement this function"""
         return self.by_dtype([self._dtypes.Categorical])
 
     def string(self: Self) -> ArrowSelector:
