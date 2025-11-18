@@ -153,7 +153,8 @@ class DaskNamespace:
             dtypes=self._dtypes,
         )
 
-    def any_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
+    def any_horizontal(self, *exprs: IntoDaskExpr) ->DaskExpr:
+        """Return a new expression that evaluates to True if any of the input expressions evaluate to True for each row."""
         parsed_exprs = parse_into_exprs(*exprs, namespace=self)
 
         def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
