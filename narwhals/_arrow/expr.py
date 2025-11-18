@@ -701,7 +701,6 @@ class ArrowExprNameNamespace:
                 "`nw.col('a', 'b')`\n"
             )
             raise ValueError(msg)
-        output_names = [str(name).upper() for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
