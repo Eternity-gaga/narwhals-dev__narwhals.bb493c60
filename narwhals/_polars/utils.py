@@ -24,10 +24,12 @@ def extract_native(obj: Any) -> Any:
     return obj
 
 
-def extract_args_kwargs(args: Any, kwargs: Any) -> tuple[list[Any], dict[str, Any]]:
-    args = [extract_native(arg) for arg in args]
-    kwargs = {k: extract_native(v) for k, v in kwargs.items()}
-    return args, kwargs
+def extract_args_kwargs(args: Any, kwargs: Any) ->tuple[list[Any], dict[str,
+    Any]]:
+    """TODO: Implement this function"""
+    processed_args = [extract_native(arg) for arg in args]
+    processed_kwargs = {key: extract_native(value) for key, value in kwargs.items()}
+    return processed_args, processed_kwargs
 
 
 def native_to_narwhals_dtype(dtype: Any, dtypes: DTypes) -> DType:
