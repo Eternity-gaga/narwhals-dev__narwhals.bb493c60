@@ -311,21 +311,12 @@ class PandasLikeDataFrame:
         plx = self.__narwhals_namespace__()
         return self.filter(~plx.any_horizontal(plx.col(*subset).is_null()))
 
-    def with_row_index(self, name: str) -> Self:
-        row_index = create_native_series(
-            range(len(self._native_frame)),
-            index=self._native_frame.index,
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-            dtypes=self._dtypes,
-        ).alias(name)
-        return self._from_native_frame(
-            horizontal_concat(
-                [row_index._native_series, self._native_frame],
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
-        )
+    def with_row_index(self, name: str) ->Self:
+        """TODO: Implement this function"""
+        plx = self.__narwhals_namespace__()
+        df = self._native_frame.copy()
+        df.insert(0, name, df.index)
+        return self._from_native_frame(df)
 
     def row(self, row: int) -> tuple[Any, ...]:
         return tuple(x for x in self._native_frame.iloc[row])
