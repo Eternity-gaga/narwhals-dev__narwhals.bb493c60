@@ -41,11 +41,6 @@ def parse_exprs_and_named_exprs(
     for expr in exprs:
         if hasattr(expr, "__narwhals_expr__"):
             _results = expr._call(df)
-        elif isinstance(expr, str):
-            _results = [df._native_frame.loc[:, expr]]
-        else:  # pragma: no cover
-            msg = f"Expected expression or column name, got: {expr}"
-            raise TypeError(msg)
         return_scalar = getattr(expr, "_returns_scalar", False)
         for _result in _results:
             results[_result.name] = _result[0] if return_scalar else _result
