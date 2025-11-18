@@ -301,9 +301,9 @@ def from_native(
     native_object: Any,
     *,
     strict: bool = True,
-    eager_only: bool | None = None,
+    eager_only: None | bool = None,
     eager_or_interchange_only: bool | None = None,
-    series_only: bool | None = None,
+    series_only: None | bool = None,
     allow_series: bool | None = None,
 ) -> Any:
     """
@@ -433,7 +433,7 @@ def _from_native_impl(  # noqa: PLR0915
         if series_only:
             msg = "Cannot only use `series_only` with polars.LazyFrame"
             raise TypeError(msg)
-        if eager_only or eager_or_interchange_only:
+        if eager_or_interchange_only or eager_only:
             msg = "Cannot only use `eager_only` or `eager_or_interchange_only` with polars.LazyFrame"
             raise TypeError(msg)
         pl = get_polars()
