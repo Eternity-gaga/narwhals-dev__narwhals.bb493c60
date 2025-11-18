@@ -1183,7 +1183,7 @@ class Series:
             )
         )
 
-    def alias(self, name: str) -> Self:
+    def alias(self, name: str) ->Self:
         """
         Rename the Series.
 
@@ -1231,7 +1231,7 @@ class Series:
               ]
             ]
         """
-        return self._from_compliant_series(self._compliant_series.alias(name=name))
+        return self._from_compliant_series(self._compliant_series.alias(name))
 
     def rename(self, name: str) -> Self:
         """
