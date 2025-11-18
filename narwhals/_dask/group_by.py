@@ -88,75 +88,46 @@ class DaskLazyGroupBy:
         )
 
 
-def agg_dask(
-    df: DaskLazyFrame,
-    grouped: Any,
-    exprs: list[DaskExpr],
-    keys: list[str],
-    from_dataframe: Callable[[Any], DaskLazyFrame],
-) -> DaskLazyFrame:
+def agg_dask(df: DaskLazyFrame, grouped: Any, exprs: list[DaskExpr], keys:
+    list[str], from_dataframe: Callable[[Any], DaskLazyFrame]) ->DaskLazyFrame:
     """
     This should be the fastpath, but cuDF is too far behind to use it.
 
     - https://github.com/rapidsai/cudf/issues/15118
     - https://github.com/rapidsai/cudf/issues/15084
     """
-    if not exprs:
-        # No aggregation provided
-        return df.select(*keys).unique(subset=keys)
+    import dask.dataframe as dd
 
-    all_simple_aggs = True
+    agg_results = []
     for expr in exprs:
-        if not is_simple_aggregation(expr):
-            all_simple_aggs = False
-            break
-
-    if all_simple_aggs:
-        simple_aggregations: dict[str, tuple[str, str | dd.Aggregation]] = {}
-        for expr in exprs:
-            if expr._depth == 0:
-                # e.g. agg(nw.len()) # noqa: ERA001
-                if expr._output_names is None:  # pragma: no cover
-                    msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-                    raise AssertionError(msg)
-
-                function_name = POLARS_TO_DASK_AGGREGATIONS.get(
-                    expr._function_name, expr._function_name
-                )
-                for output_name in expr._output_names:
-                    simple_aggregations[output_name] = (keys[0], function_name)
-                continue
-
-            # e.g. agg(nw.mean('a')) # noqa: ERA001
-            if (
-                expr._depth != 1 or expr._root_names is None or expr._output_names is None
-            ):  # pragma: no cover
-                msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-                raise AssertionError(msg)
-
-            function_name = remove_prefix(expr._function_name, "col->")
-            function_name = POLARS_TO_DASK_AGGREGATIONS.get(function_name, function_name)
-
-            # deal with n_unique case in a "lazy" mode to not depend on dask globally
-            function_name = function_name() if callable(function_name) else function_name
-
-            for root_name, output_name in zip(expr._root_names, expr._output_names):
-                simple_aggregations[output_name] = (root_name, function_name)
-        try:
-            result_simple = grouped.agg(**simple_aggregations)
-        except ValueError as exc:
-            msg = "Failed to aggregated - does your aggregation function return a scalar?"
-            raise RuntimeError(msg) from exc
-        return from_dataframe(result_simple.reset_index())
-
-    msg = (
-        "Non-trivial complex found.\n\n"
-        "Hint: you were probably trying to apply a non-elementary aggregation with a "
-        "dask dataframe.\n"
-        "Please rewrite your query such that group-by aggregations "
-        "are elementary. For example, instead of:\n\n"
-        "    df.group_by('a').agg(nw.col('b').round(2).mean())\n\n"
-        "use:\n\n"
-        "    df.with_columns(nw.col('b').round(2)).group_by('a').agg(nw.col('b').mean())\n\n"
-    )
-    raise ValueError(msg)
+        if not is_simple_aggregation(expr._call):
+            raise ValueError("Complex aggregations not yet supported")
+        
+        # Get the column name and aggregation operation
+        col_name = expr._root_names[0]
+        agg_name = remove_prefix(expr._call, "agg_")
+        
+        # Get the appropriate aggregation function
+        if agg_name in POLARS_TO_DASK_AGGREGATIONS:
+            agg_func = POLARS_TO_DASK_AGGREGATIONS[agg_name]
+        else:
+            agg_func = agg_name
+        
+        # Apply the aggregation
+        if isinstance(agg_func, str):
+            result = grouped[col_name].agg(agg_func)
+        else:
+            result = grouped[col_name].agg(agg_func())
+        
+        agg_results.append(result)
+    
+    # Combine all aggregation results
+    if len(agg_results) == 1:
+        result_df = agg_results[0].to_frame()
+    else:
+        result_df = dd.concat(agg_results, axis=1)
+    
+    # Reset index to include grouping keys as columns
+    result_df = result_df.reset_index()
+    
+    return from_dataframe(result_df)
