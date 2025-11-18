@@ -168,7 +168,8 @@ class Expr:
         )
 
     # --- binary ---
-    def __eq__(self, other: object) -> Self:  # type: ignore[override]
+    def __eq__(self, other: object) ->Self:
+        """TODO: Implement this function"""
         return self.__class__(
             lambda plx: self._call(plx).__eq__(extract_compliant(plx, other))
         )
