@@ -564,58 +564,6 @@ class ArrowExprStringNamespace:
 
 
 class ArrowExprNameNamespace:
-    def __init__(self: Self, expr: ArrowExpr) -> None:
-        self._expr = expr
-
-    def keep(self: Self) -> ArrowExpr:
-        root_names = self._expr._root_names
-
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.keep`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
-        return self._expr.__class__(
-            lambda df: [
-                series.alias(name)
-                for series, name in zip(self._expr._call(df), root_names)
-            ],
-            depth=self._expr._depth,
-            function_name=self._expr._function_name,
-            root_names=root_names,
-            output_names=root_names,
-            backend_version=self._expr._backend_version,
-            dtypes=self._expr._dtypes,
-        )
-
-    def map(self: Self, function: Callable[[str], str]) -> ArrowExpr:
-        root_names = self._expr._root_names
-
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.map`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
-        output_names = [function(str(name)) for name in root_names]
-
-        return self._expr.__class__(
-            lambda df: [
-                series.alias(name)
-                for series, name in zip(self._expr._call(df), output_names)
-            ],
-            depth=self._expr._depth,
-            function_name=self._expr._function_name,
-            root_names=root_names,
-            output_names=output_names,
-            backend_version=self._expr._backend_version,
-            dtypes=self._expr._dtypes,
-        )
 
     def prefix(self: Self, prefix: str) -> ArrowExpr:
         root_names = self._expr._root_names
@@ -641,6 +589,33 @@ class ArrowExprNameNamespace:
             dtypes=self._expr._dtypes,
         )
 
+    def to_uppercase(self: Self) -> ArrowExpr:
+        root_names = self._expr._root_names
+
+        if root_names is None:
+            msg = (
+                "Anonymous expressions are not supported in `.name.to_uppercase`.\n"
+                "Instead of `nw.all()`, try using a named expression, such as "
+                "`nw.col('a', 'b')`\n"
+            )
+            raise ValueError(msg)
+        output_names = [str(name).upper() for name in root_names]
+
+        return self._expr.__class__(
+            lambda df: [
+                series.alias(name)
+                for series, name in zip(self._expr._call(df), output_names)
+            ],
+            depth=self._expr._depth,
+            function_name=self._expr._function_name,
+            root_names=root_names,
+            output_names=output_names,
+            backend_version=self._expr._backend_version,
+            dtypes=self._expr._dtypes,
+        )
+    def __init__(self: Self, expr: ArrowExpr) -> None:
+        self._expr = expr
+
     def suffix(self: Self, suffix: str) -> ArrowExpr:
         root_names = self._expr._root_names
         if root_names is None:
@@ -652,6 +627,32 @@ class ArrowExprNameNamespace:
             raise ValueError(msg)
 
         output_names = [str(name) + suffix for name in root_names]
+
+        return self._expr.__class__(
+            lambda df: [
+                series.alias(name)
+                for series, name in zip(self._expr._call(df), output_names)
+            ],
+            depth=self._expr._depth,
+            function_name=self._expr._function_name,
+            root_names=root_names,
+            output_names=output_names,
+            backend_version=self._expr._backend_version,
+            dtypes=self._expr._dtypes,
+        )
+
+    def map(self: Self, function: Callable[[str], str]) -> ArrowExpr:
+        root_names = self._expr._root_names
+
+        if root_names is None:
+            msg = (
+                "Anonymous expressions are not supported in `.name.map`.\n"
+                "Instead of `nw.all()`, try using a named expression, such as "
+                "`nw.col('a', 'b')`\n"
+            )
+            raise ValueError(msg)
+
+        output_names = [function(str(name)) for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
@@ -691,27 +692,26 @@ class ArrowExprNameNamespace:
             dtypes=self._expr._dtypes,
         )
 
-    def to_uppercase(self: Self) -> ArrowExpr:
+    def keep(self: Self) -> ArrowExpr:
         root_names = self._expr._root_names
 
         if root_names is None:
             msg = (
-                "Anonymous expressions are not supported in `.name.to_uppercase`.\n"
+                "Anonymous expressions are not supported in `.name.keep`.\n"
                 "Instead of `nw.all()`, try using a named expression, such as "
                 "`nw.col('a', 'b')`\n"
             )
             raise ValueError(msg)
-        output_names = [str(name).upper() for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
-                for series, name in zip(self._expr._call(df), output_names)
+                for series, name in zip(self._expr._call(df), root_names)
             ],
             depth=self._expr._depth,
             function_name=self._expr._function_name,
             root_names=root_names,
-            output_names=output_names,
+            output_names=root_names,
             backend_version=self._expr._backend_version,
             dtypes=self._expr._dtypes,
         )
