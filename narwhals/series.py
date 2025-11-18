@@ -2078,7 +2078,7 @@ class Series:
             quantile=quantile, interpolation=interpolation
         )
 
-    def zip_with(self: Self, mask: Self, other: Self) -> Self:
+    def zip_with(self: Self, mask: Self, other: Self) ->Self:
         """
         Take values from self or other based on the given mask.
 
@@ -2128,7 +2128,8 @@ class Series:
         """
         return self._from_compliant_series(
             self._compliant_series.zip_with(
-                self._extract_native(mask), self._extract_native(other)
+                self._extract_native(mask), 
+                self._extract_native(other)
             )
         )
 
