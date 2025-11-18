@@ -228,7 +228,8 @@ class ArrowExpr:
     def round(self, decimals: int) -> Self:
         return reuse_series_implementation(self, "round", decimals)
 
-    def any(self) -> Self:
+    def any(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "any", returns_scalar=True)
 
     def min(self) -> Self:
