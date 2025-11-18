@@ -703,10 +703,9 @@ class Series:
         """
         return self._compliant_series.std(ddof=ddof)
 
-    def clip(
-        self, lower_bound: Any | None = None, upper_bound: Any | None = None
-    ) -> Self:
-        r"""
+    def clip(self, lower_bound: (Any | None)=None, upper_bound: (Any | None)=None
+        ) ->Self:
+        """
         Clip values in the Series.
 
         Arguments:
@@ -801,7 +800,7 @@ class Series:
             ]
         """
         return self._from_compliant_series(
-            self._compliant_series.clip(lower_bound=lower_bound, upper_bound=upper_bound)
+            self._compliant_series.clip(lower_bound, upper_bound)
         )
 
     def is_in(self, other: Any) -> Self:
