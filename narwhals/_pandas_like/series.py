@@ -504,31 +504,6 @@ class PandasLikeSeries:
         copy = copy or self._implementation is Implementation.CUDF
 
         has_missing = self._native_series.isna().any()
-        if (
-            has_missing
-            and str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_MISSING
-        ):
-            if self._implementation is Implementation.PANDAS and self._backend_version < (
-                1,
-            ):  # pragma: no cover
-                kwargs = {}
-            else:
-                kwargs = {"na_value": float("nan")}
-            return self._native_series.to_numpy(
-                dtype=dtype
-                or PANDAS_TO_NUMPY_DTYPE_MISSING[str(self._native_series.dtype)],
-                copy=copy,
-                **kwargs,
-            )
-        if (
-            not has_missing
-            and str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_NO_MISSING
-        ):
-            return self._native_series.to_numpy(
-                dtype=dtype
-                or PANDAS_TO_NUMPY_DTYPE_NO_MISSING[str(self._native_series.dtype)],
-                copy=copy,
-            )
         return self._native_series.to_numpy(dtype=dtype, copy=copy)
 
     def to_pandas(self) -> Any:
