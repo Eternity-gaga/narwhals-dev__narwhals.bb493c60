@@ -268,9 +268,14 @@ class ArrowExpr:
     def is_null(self) -> Self:
         return reuse_series_implementation(self, "is_null")
 
-    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str) -> Self:
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(
-            self, "is_between", lower_bound, upper_bound, closed
+            self, 
+            "is_between", 
+            lower_bound=lower_bound, 
+            upper_bound=upper_bound, 
+            closed=closed
         )
 
     def head(self, n: int) -> Self:
