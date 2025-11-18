@@ -295,15 +295,26 @@ def broadcast_series(series: list[ArrowSeries]) -> list[Any]:
     return reshaped
 
 
-def convert_slice_to_nparray(
-    num_rows: int, rows_slice: slice | int | Sequence[int]
-) -> Any:
-    import numpy as np  # ignore-banned-import
+def convert_slice_to_nparray(num_rows: int, rows_slice: (slice | int |
+    Sequence[int])) ->Any:
+    """Convert a slice, integer, or sequence of integers into a sequence of row indices."""
+    import numpy as np
 
-    if isinstance(rows_slice, slice):
-        return np.arange(num_rows)[rows_slice]
+    if isinstance(rows_slice, int):
+        if rows_slice < 0:
+            rows_slice += num_rows
+        return [rows_slice]
+    elif isinstance(rows_slice, slice):
+        start, stop, step = rows_slice.indices(num_rows)
+        return list(range(start, stop, step))
+    elif isinstance(rows_slice, Sequence):
+        # Handle negative indices in sequence
+        return [
+            i if i >= 0 else i + num_rows
+            for i in rows_slice
+        ]
     else:
-        return rows_slice
+        raise TypeError(f"Unsupported row selector type: {type(rows_slice)}")
 
 
 def select_rows(table: pa.Table, rows: Any) -> pa.Table:
