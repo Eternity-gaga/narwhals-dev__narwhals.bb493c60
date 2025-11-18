@@ -248,10 +248,6 @@ class BaseFrame(Generic[FrameT]):
         if strategy not in _supported_strategies:
             msg = f"Only the following strategies are supported: {_supported_strategies}; found '{strategy}'."
             raise NotImplementedError(msg)
-
-        if (on is None) and (left_on is None or right_on is None):
-            msg = "Either (`left_on` and `right_on`) or `on` keys should be specified."
-            raise ValueError(msg)
         if (on is not None) and (left_on is not None or right_on is not None):
             msg = "If `on` is specified, `left_on` and `right_on` should be None."
             raise ValueError(msg)
