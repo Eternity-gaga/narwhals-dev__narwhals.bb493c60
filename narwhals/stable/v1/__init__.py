@@ -1865,11 +1865,28 @@ def get_level(
 
 
 class When(NwWhen):
+
     @classmethod
     def from_when(cls, when: NwWhen) -> Self:
-        return cls(*when._predicates)
+        """Create a new When instance from an existing NwWhen object.
+        
+        Args:
+            when: The NwWhen object to convert
+            
+        Returns:
+            A new When instance with the same conditions
+        """
+        return cls(when._call)
 
     def then(self, value: Any) -> Then:
+        """Specify the value to return when the condition is true.
+        
+        Args:
+            value: The value to return when the condition is true
+            
+        Returns:
+            A Then object that can be chained with more conditions or ended with otherwise()
+        """
         return Then.from_then(super().then(value))
 
 
