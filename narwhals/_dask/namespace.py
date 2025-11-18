@@ -65,14 +65,16 @@ class DaskNamespace:
         )
 
     def lit(self, value: Any, dtype: DType | None) -> DaskExpr:
-        def convert_if_dtype(
-            series: dask_expr.Series, dtype: DType | type[DType]
-        ) -> dask_expr.Series:
-            return (
-                series.astype(narwhals_to_native_dtype(dtype, self._dtypes))
-                if dtype
-                else series
-            )
+        def convert_if_dtype(series: dask_expr.Series, dtype: (DType | type[DType])
+            ) ->dask_expr.Series:
+            """TODO: Implement this function"""
+            if dtype is None:
+                return series
+            current_dtype = series.dtype
+            target_dtype = narwhals_to_native_dtype(dtype)
+            if current_dtype == target_dtype:
+                return series
+            return series.astype(target_dtype)
 
         return DaskExpr(
             lambda df: [
