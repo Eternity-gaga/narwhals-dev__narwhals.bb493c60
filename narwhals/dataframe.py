@@ -200,19 +200,6 @@ class BaseFrame(Generic[FrameT]):
             msg = "Can not pass `left_on`, `right_on` or `on` keys for cross join"
             raise ValueError(msg)
 
-        if how != "cross" and (on is None and (left_on is None or right_on is None)):
-            msg = f"Either (`left_on` and `right_on`) or `on` keys should be specified for {how}."
-            raise ValueError(msg)
-
-        if how != "cross" and (
-            on is not None and (left_on is not None or right_on is not None)
-        ):
-            msg = f"If `on` is specified, `left_on` and `right_on` should be None for {how}."
-            raise ValueError(msg)
-
-        if on is not None:
-            left_on = right_on = on
-
         return self._from_compliant_dataframe(
             self._compliant_frame.join(
                 self._extract_compliant(other),
