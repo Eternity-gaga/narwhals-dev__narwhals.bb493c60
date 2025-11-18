@@ -489,22 +489,31 @@ def generate_unique_token(n_bytes: int, columns: list[str]) -> str:  # pragma: n
             raise AssertionError(msg)
 
 
-def parse_columns_to_drop(
-    compliant_frame: Any,
-    columns: Iterable[str],
-    strict: bool,  # noqa: FBT001
-) -> list[str]:
-    cols = set(compliant_frame.columns)
-    to_drop = list(columns)
-
-    if strict:
-        for d in to_drop:
-            if d not in cols:
-                msg = f'"{d}" not found'
-                raise ColumnNotFoundError(msg)
-    else:
-        to_drop = list(cols.intersection(set(to_drop)))
-    return to_drop
+def parse_columns_to_drop(compliant_frame: Any, columns: Iterable[str],
+    strict: bool) ->list[str]:
+    """Parse and validate columns to be dropped from a dataframe.
+    
+    Args:
+        compliant_frame: The dataframe to drop columns from
+        columns: Iterable of column names to drop
+        strict: If True, raises ColumnNotFoundError for non-existent columns
+        
+    Returns:
+        List of valid column names that exist in the frame
+        
+    Raises:
+        ColumnNotFoundError: If strict=True and a column doesn't exist
+    """
+    frame_columns = compliant_frame.columns
+    columns_to_drop = []
+    
+    for column in columns:
+        if column in frame_columns:
+            columns_to_drop.append(column)
+        elif strict:
+            raise ColumnNotFoundError(f"Column '{column}' not found in dataframe")
+            
+    return columns_to_drop
 
 
 def is_sequence_but_not_str(sequence: Any) -> TypeGuard[Sequence[Any]]:
