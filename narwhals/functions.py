@@ -207,62 +207,46 @@ def new_series(
     )
 
 
-def _new_series_impl(
-    name: str,
-    values: Any,
-    dtype: DType | type[DType] | None = None,
-    *,
-    native_namespace: ModuleType,
-    dtypes: DTypes,
-) -> Series:
+def _new_series_impl(name: str, values: Any, dtype: (DType | type[DType] |
+    None)=None, *, native_namespace: ModuleType, dtypes: DTypes) ->Series:
+    """TODO: Implement this function"""
+    from narwhals.series import Series
+    from narwhals.translate import from_native
+
     implementation = Implementation.from_native_namespace(native_namespace)
 
     if implementation is Implementation.POLARS:
-        if dtype:
-            from narwhals._polars.utils import (
-                narwhals_to_native_dtype as polars_narwhals_to_native_dtype,
-            )
-
-            dtype = polars_narwhals_to_native_dtype(dtype, dtypes=dtypes)
-
+        if dtype is not None:
+            from narwhals._polars.utils import narwhals_to_native_dtype
+            dtype = narwhals_to_native_dtype(dtype, dtypes=dtypes)
         native_series = native_namespace.Series(name=name, values=values, dtype=dtype)
     elif implementation in {
         Implementation.PANDAS,
         Implementation.MODIN,
         Implementation.CUDF,
     }:
-        if dtype:
-            from narwhals._pandas_like.utils import (
-                narwhals_to_native_dtype as pandas_like_narwhals_to_native_dtype,
-            )
-
+        if dtype is not None:
+            from narwhals._pandas_like.utils import narwhals_to_native_dtype
             backend_version = parse_version(native_namespace.__version__)
-            dtype = pandas_like_narwhals_to_native_dtype(
+            dtype = narwhals_to_native_dtype(
                 dtype, None, implementation, backend_version, dtypes
             )
-        native_series = native_namespace.Series(values, name=name, dtype=dtype)
-
+        native_series = native_namespace.Series(data=values, name=name, dtype=dtype)
     elif implementation is Implementation.PYARROW:
-        if dtype:
-            from narwhals._arrow.utils import (
-                narwhals_to_native_dtype as arrow_narwhals_to_native_dtype,
-            )
-
-            dtype = arrow_narwhals_to_native_dtype(dtype, dtypes=dtypes)
-        native_series = native_namespace.chunked_array([values], type=dtype)
-
-    elif implementation is Implementation.DASK:
-        msg = "Dask support in Narwhals is lazy-only, so `new_series` is " "not supported"
-        raise NotImplementedError(msg)
+        if dtype is not None:
+            from narwhals._arrow.utils import narwhals_to_native_dtype
+            dtype = narwhals_to_native_dtype(dtype, dtypes)
+        native_series = native_namespace.array(values, type=dtype)
     else:  # pragma: no cover
         try:
             # implementation is UNKNOWN, Narwhals extension using this feature should
-            # implement `from_dict` function in the top-level namespace.
-            native_series = native_namespace.new_series(name, values, dtype)
+            # implement `Series` function in the top-level namespace.
+            native_series = native_namespace.Series(name=name, values=values, dtype=dtype)
         except AttributeError as e:
-            msg = "Unknown namespace is expected to implement `Series` constructor."
+            msg = "Unknown namespace is expected to implement `Series` function."
             raise AttributeError(msg) from e
-    return from_native(native_series, series_only=True).alias(name)
+
+    return from_native(native_series)
 
 
 def from_dict(
