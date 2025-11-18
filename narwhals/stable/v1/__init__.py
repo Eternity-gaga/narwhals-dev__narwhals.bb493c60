@@ -538,7 +538,20 @@ def _stableify(obj: NwDataFrame[IntoFrameT]) -> DataFrame[IntoFrameT]: ...
 @overload
 def _stableify(obj: NwLazyFrame[IntoFrameT]) -> LazyFrame[IntoFrameT]: ...
 @overload
-def _stableify(obj: NwSeries) -> Series: ...
+def _stableify(obj: NwSeries) -> Series:
+    """
+    Convert a Narwhals Series object to a stable Narwhals Series object.
+
+    Arguments:
+        obj: The Narwhals Series object to convert.
+
+    Returns:
+        A stable Narwhals Series object.
+    """
+    return Series(
+        obj._compliant_series,
+        level=obj._level,
+    )
 @overload
 def _stableify(obj: NwExpr) -> Expr: ...
 @overload
