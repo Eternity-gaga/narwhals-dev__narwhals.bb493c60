@@ -416,7 +416,8 @@ class ArrowExprDateTimeNamespace:
     def year(self: Self) -> ArrowExpr:
         return reuse_series_namespace_implementation(self._expr, "dt", "year")
 
-    def month(self: Self) -> ArrowExpr:
+    def month(self: Self) ->ArrowExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "month")
 
     def day(self: Self) -> ArrowExpr:
