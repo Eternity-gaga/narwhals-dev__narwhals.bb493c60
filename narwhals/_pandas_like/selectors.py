@@ -104,9 +104,9 @@ class PandasSelector(PandasLikeExpr):
             dtypes=self._dtypes,
         )
 
-    def __sub__(self, other: PandasSelector | Any) -> PandasSelector | Any:
+    def __sub__(self, other: (PandasSelector | Any)) ->(PandasSelector | Any):
+        """TODO: Implement this function"""
         if isinstance(other, PandasSelector):
-
             def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
                 lhs = self._call(df)
                 rhs = other._call(df)
