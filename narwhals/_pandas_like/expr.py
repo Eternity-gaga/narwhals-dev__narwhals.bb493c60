@@ -331,7 +331,6 @@ class PandasLikeExpr:
                     "`nw.col('a', 'b')`\n"
                 )
                 raise ValueError(msg)
-            tmp = df.group_by(*keys).agg(self)
             tmp = df.select(*keys).join(
                 tmp, how="left", left_on=keys, right_on=keys, suffix="_right"
             )
@@ -339,7 +338,7 @@ class PandasLikeExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth + 2,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
