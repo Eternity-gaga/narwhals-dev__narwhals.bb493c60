@@ -691,7 +691,8 @@ class ArrowExprNameNamespace:
             dtypes=self._expr._dtypes,
         )
 
-    def to_uppercase(self: Self) -> ArrowExpr:
+    def to_uppercase(self: Self) ->ArrowExpr:
+        """TODO: Implement this function"""
         root_names = self._expr._root_names
 
         if root_names is None:
