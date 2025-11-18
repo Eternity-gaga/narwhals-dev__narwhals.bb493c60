@@ -141,7 +141,8 @@ class PolarsExprCatNamespace:
     def __init__(self, expr: PolarsExpr) -> None:
         self._expr = expr
 
-    def __getattr__(self, attr: str) -> Any:
+    def __getattr__(self, attr: str) ->Any:
+        """TODO: Implement this function"""
         def func(*args: Any, **kwargs: Any) -> Any:
             args, kwargs = extract_args_kwargs(args, kwargs)  # type: ignore[assignment]
             return self._expr._from_native_expr(
