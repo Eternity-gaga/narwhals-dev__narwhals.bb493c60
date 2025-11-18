@@ -179,8 +179,6 @@ def parse_into_expr(
     - if it's a string, then convert it to an expression
     - else, raise
     """
-    if hasattr(into_expr, "__narwhals_expr__"):
-        return into_expr  # type: ignore[return-value]
     if hasattr(into_expr, "__narwhals_series__"):
         return namespace._create_expr_from_series(into_expr)  # type: ignore[arg-type]
     if isinstance(into_expr, str):
