@@ -221,7 +221,8 @@ class PandasLikeExpr:
     def std(self, *, ddof: int = 1) -> Self:
         return reuse_series_implementation(self, "std", ddof=ddof, returns_scalar=True)
 
-    def any(self) -> Self:
+    def any(self) ->Self:
+        """Return whether any of the values in the expression are true."""
         return reuse_series_implementation(self, "any", returns_scalar=True)
 
     def all(self) -> Self:
