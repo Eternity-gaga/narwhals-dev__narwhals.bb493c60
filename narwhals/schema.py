@@ -67,6 +67,7 @@ class Schema(BaseSchema):
         """Get the data types of the schema."""
         return list(self.values())
 
-    def len(self) -> int:
+    def len(self) ->int:
         """Get the number of columns in the schema."""
+        """TODO: Implement this function"""
         return len(self)
