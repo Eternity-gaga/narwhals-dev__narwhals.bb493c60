@@ -105,7 +105,8 @@ class PolarsExpr:
         return PolarsExprCatNamespace(self)
 
     @property
-    def name(self: Self) -> PolarsExprNameNamespace:
+    def name(self: Self) ->PolarsExprNameNamespace:
+        """TODO: Implement this function"""
         return PolarsExprNameNamespace(self)
 
 
