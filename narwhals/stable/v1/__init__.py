@@ -93,7 +93,28 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
     @overload
     def __getitem__(self, item: tuple[Sequence[int], slice]) -> Self: ...
     @overload
-    def __getitem__(self, item: tuple[Sequence[int], Sequence[int]]) -> Self: ...
+    def __getitem__(self, item: tuple[Sequence[int], Sequence[int]]) ->Self:
+        """
+        Select rows and columns by integer index.
+
+        Arguments:
+            item: Tuple containing:
+                - First element: Sequence of row indices to select
+                - Second element: Sequence of column indices to select
+
+        Returns:
+            New DataFrame containing only the selected rows and columns
+
+        Examples:
+            >>> import pandas as pd
+            >>> import narwhals.stable.v1 as nw
+            >>> df = nw.from_native(pd.DataFrame({'a': [1,2,3], 'b': [4,5,6]}))
+            >>> df[[0,2], [1]]  # Select rows 0 and 2, column 1
+               b
+            0  4
+            2  6
+        """
+        return super().__getitem__(item)
     @overload
     def __getitem__(self, item: tuple[slice, Sequence[int]]) -> Self: ...
     @overload
