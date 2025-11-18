@@ -79,8 +79,9 @@ class InterchangeFrame:
         self._interchange_frame = df.__dataframe__()
         self._dtypes = dtypes
 
-    def __narwhals_dataframe__(self) -> Any:
-        return self
+    def __narwhals_dataframe__(self) ->Any:
+        """TODO: Implement this function"""
+        return self._native_frame
 
     def __getitem__(self, item: str) -> InterchangeSeries:
         from narwhals._interchange.series import InterchangeSeries
