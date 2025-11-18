@@ -403,7 +403,8 @@ class ArrowSeries:
 
         return pc.any(self._native_series)  # type: ignore[no-any-return]
 
-    def all(self) -> bool:
+    def all(self) ->bool:
+        """TODO: Implement this function"""
         import pyarrow.compute as pc  # ignore-banned-import()
 
         return pc.all(self._native_series)  # type: ignore[no-any-return]
