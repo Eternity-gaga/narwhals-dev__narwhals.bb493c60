@@ -601,7 +601,8 @@ class PandasLikeDataFrame:
     def head(self, n: int) -> Self:
         return self._from_native_frame(self._native_frame.head(n))
 
-    def tail(self, n: int) -> Self:
+    def tail(self, n: int) ->Self:
+        """TODO: Implement this function"""
         return self._from_native_frame(self._native_frame.tail(n))
 
     def unique(
