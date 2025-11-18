@@ -104,7 +104,7 @@ class PandasSelector(PandasLikeExpr):
             dtypes=self._dtypes,
         )
 
-    def __sub__(self, other: PandasSelector | Any) -> PandasSelector | Any:
+    def __sub__(self, other: PandasSelector | Any) -> Any | PandasSelector:
         if isinstance(other, PandasSelector):
 
             def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
@@ -123,7 +123,7 @@ class PandasSelector(PandasLikeExpr):
                 dtypes=self._dtypes,
             )
         else:
-            return self._to_expr() - other
+            return other - self._to_expr()
 
     def __or__(self, other: PandasSelector | Any) -> PandasSelector | Any:
         if isinstance(other, PandasSelector):
