@@ -43,7 +43,6 @@ class PolarsNamespace:
         from narwhals._polars.expr import PolarsExpr
 
         if self._backend_version < (1, 0, 0):  # pragma: no cover
-            msg = "`nth` is only supported for Polars>=1.0.0. Please use `col` for columns selection instead."
             raise AttributeError(msg)
         return PolarsExpr(pl.nth(*indices), dtypes=self._dtypes)
 
