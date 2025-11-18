@@ -591,7 +591,7 @@ class Series:
         """
         return self._compliant_series.all()
 
-    def min(self) -> Any:
+    def min(self) ->Any:
         """
         Get the minimal value in this Series.
 
