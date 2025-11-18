@@ -464,7 +464,8 @@ class PandasLikeExprStringNamespace:
             prefix,
         )
 
-    def ends_with(self, suffix: str) -> PandasLikeExpr:
+    def ends_with(self, suffix: str) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
