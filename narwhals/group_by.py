@@ -124,9 +124,9 @@ class LazyGroupBy(Generic[LazyFrameT]):
         self._keys = keys
         self._grouped = self._df._compliant_frame.group_by(*self._keys)
 
-    def agg(
-        self, *aggs: IntoExpr | Iterable[IntoExpr], **named_aggs: IntoExpr
-    ) -> LazyFrameT:
+    def agg(self, *aggs: (IntoExpr | Iterable[IntoExpr]), **named_aggs: IntoExpr
+        ) ->LazyFrameT:
+        """TODO: Implement this function"""
         aggs, named_aggs = self._df._flatten_and_extract(*aggs, **named_aggs)
         return self._df._from_compliant_dataframe(  # type: ignore[return-value]
             self._grouped.agg(*aggs, **named_aggs),
