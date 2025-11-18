@@ -89,13 +89,12 @@ class PolarsNamespace:
             )
         return PolarsExpr(pl.lit(value), dtypes=self._dtypes)
 
-    def mean(self, *column_names: str) -> PolarsExpr:
+    def mean(self, *column_names: str) ->PolarsExpr:
+        """TODO: Implement this function"""
         import polars as pl  # ignore-banned-import()
 
         from narwhals._polars.expr import PolarsExpr
 
-        if self._backend_version < (0, 20, 4):  # pragma: no cover
-            return PolarsExpr(pl.mean([*column_names]), dtypes=self._dtypes)  # type: ignore[arg-type]
         return PolarsExpr(pl.mean(*column_names), dtypes=self._dtypes)
 
     def mean_horizontal(self, *exprs: IntoPolarsExpr) -> PolarsExpr:
