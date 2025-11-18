@@ -92,7 +92,8 @@ class ArrowNamespace:
         self._dtypes = dtypes
 
     # --- selection ---
-    def col(self, *column_names: str) -> ArrowExpr:
+    def col(self, *column_names: str) ->ArrowExpr:
+        """TODO: Implement this function"""
         from narwhals._arrow.expr import ArrowExpr
 
         return ArrowExpr.from_column_names(
