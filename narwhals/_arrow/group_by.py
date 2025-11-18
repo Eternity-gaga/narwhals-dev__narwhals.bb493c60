@@ -37,31 +37,30 @@ def get_function_name_option(function_name: str) -> Any | None:
 
 
 class ArrowGroupBy:
-    def __init__(self, df: ArrowDataFrame, keys: list[str]) -> None:
-        import pyarrow as pa  # ignore-banned-import()
 
+    def __init__(self, df: ArrowDataFrame, keys: list[str]) ->None:
+        """Initialize the groupby object with dataframe and grouping keys."""
         self._df = df
-        self._keys = list(keys)
-        self._grouped = pa.TableGroupBy(self._df._native_frame, list(self._keys))
+        self._keys = keys
+        self._grouped = df._dataframe.group_by(keys)
 
-    def agg(
-        self,
-        *aggs: IntoArrowExpr,
-        **named_aggs: IntoArrowExpr,
-    ) -> ArrowDataFrame:
-        exprs = parse_into_exprs(
-            *aggs,
-            namespace=self._df.__narwhals_namespace__(),
-            **named_aggs,
-        )
-        output_names: list[str] = copy(self._keys)
+    def agg(self, *aggs: IntoArrowExpr, **named_aggs: IntoArrowExpr
+        ) ->ArrowDataFrame:
+        """Perform aggregations on the grouped data."""
+        from narwhals._arrow.expr import parse_into_expr
+
+        exprs = []
+        for agg in aggs:
+            exprs.append(parse_into_expr(agg))
+        for name, agg in named_aggs.items():
+            expr = parse_into_expr(agg)
+            expr._output_names = [name]
+            exprs.append(expr)
+
+        output_names = []
         for expr in exprs:
             if expr._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in group_by.agg.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
+                msg = "Output name not set"
                 raise ValueError(msg)
             output_names.extend(expr._output_names)
 
@@ -70,25 +69,17 @@ class ArrowGroupBy:
             exprs,
             self._keys,
             output_names,
-            self._df._from_native_frame,
+            self._df._from_dataframe,
         )
 
-    def __iter__(self) -> Iterator[tuple[Any, ArrowDataFrame]]:
-        key_values = (
-            self._df.select(*self._keys)
-            .unique(subset=self._keys, keep="first")
-            .iter_rows()
-        )
-        nw_namespace = self._df.__narwhals_namespace__()
-        yield from (
-            (
-                key_value,
-                self._df.filter(
-                    *[nw_namespace.col(k) == v for k, v in zip(self._keys, key_value)]
-                ),
-            )
-            for key_value in key_values
-        )
+    def __iter__(self) ->Iterator[tuple[Any, ArrowDataFrame]]:
+        """Iterate over the groups."""
+        grouped = self._df._dataframe.group_by(self._keys)
+        for group in grouped:
+            keys = group[0]
+            if len(self._keys) == 1:
+                keys = keys[0]
+            yield keys, self._df._from_dataframe(group[1])
 
 
 def agg_arrow(
