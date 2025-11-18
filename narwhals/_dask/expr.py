@@ -550,28 +550,16 @@ class DaskExpr:
             returns_scalar=True,
         )
 
-    def quantile(
-        self: Self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Self:
-        if interpolation == "linear":
-
-            def func(_input: dask_expr.Series, _quantile: float) -> dask_expr.Series:
-                if _input.npartitions > 1:
-                    msg = "`Expr.quantile` is not supported for Dask backend with multiple partitions."
-                    raise NotImplementedError(msg)
-                return _input.quantile(q=_quantile, method="dask")
-
-            return self._from_call(
-                func,
-                "quantile",
-                quantile,
-                returns_scalar=True,
-            )
-        else:
-            msg = "`higher`, `lower`, `midpoint`, `nearest` - interpolation methods are not supported by Dask. Please use `linear` instead."
-            raise NotImplementedError(msg)
+    def quantile(self: Self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Self:
+        """TODO: Implement this function"""
+        return self._from_call(
+            lambda _input, q, interp: _input.quantile(q=q, interpolation=interp),
+            "quantile",
+            quantile,
+            interpolation,
+            returns_scalar=True,
+        )
 
     def is_first_distinct(self: Self) -> Self:
         def func(_input: dask_expr.Series) -> dask_expr.Series:
