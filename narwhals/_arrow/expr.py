@@ -423,6 +423,7 @@ class ArrowExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "day")
 
     def hour(self: Self) -> ArrowExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "hour")
 
     def minute(self: Self) -> ArrowExpr:
