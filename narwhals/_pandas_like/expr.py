@@ -119,10 +119,8 @@ class PandasLikeExpr:
             dtypes=dtypes,
         )
 
-    def cast(
-        self,
-        dtype: Any,
-    ) -> Self:
+    def cast(self, dtype: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "cast", dtype=dtype)
 
     def __eq__(self, other: PandasLikeExpr | Any) -> Self:  # type: ignore[override]
