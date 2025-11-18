@@ -226,6 +226,9 @@ def floordiv_compat(left: Any, right: Any) -> Any:
         right = pa.scalar(right)
 
     if pa.types.is_integer(left.type) and pa.types.is_integer(right.type):
+        divided = pc.divide(left, right)
+        result = pc.floor(divided)
+    else:
         divided = pc.divide_checked(left, right)
         if pa.types.is_signed_integer(divided.type):
             # GH 56676
@@ -246,9 +249,6 @@ def floordiv_compat(left: Any, right: Any) -> Any:
         else:
             result = divided  # pragma: no cover
         result = result.cast(left.type)
-    else:
-        divided = pc.divide(left, right)
-        result = pc.floor(divided)
     return result
 
 
