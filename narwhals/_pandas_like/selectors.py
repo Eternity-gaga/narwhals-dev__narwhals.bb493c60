@@ -27,8 +27,9 @@ class PandasSelectorNamespace:
         self._dtypes = dtypes
 
     def by_dtype(self, dtypes: list[DType | type[DType]]) -> PandasSelector:
-        def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            return [df[col] for col in df.columns if df.schema[col] in dtypes]
+        def func(df: PandasLikeDataFrame) ->list[PandasLikeSeries]:
+            """TODO: Implement this function"""
+            return [df[col] for col in df.columns if df[col].dtype in dtypes]
 
         return PandasSelector(
             func,
