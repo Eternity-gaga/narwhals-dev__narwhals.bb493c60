@@ -167,14 +167,9 @@ class PolarsDataFrame:
                 )
             return self._from_native_object(result)
 
-    def get_column(self, name: str) -> Any:
-        from narwhals._polars.series import PolarsSeries
-
-        return PolarsSeries(
-            self._native_frame.get_column(name),
-            backend_version=self._backend_version,
-            dtypes=self._dtypes,
-        )
+    def get_column(self, name: str) ->Any:
+        """TODO: Implement this function"""
+        return self._from_native_object(self._native_frame.get_column(name))
 
     def is_empty(self) -> bool:
         return len(self._native_frame) == 0
