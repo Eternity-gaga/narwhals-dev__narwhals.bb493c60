@@ -18,20 +18,10 @@ if TYPE_CHECKING:
 
 
 def maybe_evaluate(df: DaskLazyFrame, obj: Any) -> Any:
-    from narwhals._dask.expr import DaskExpr
-
-    if isinstance(obj, DaskExpr):
-        results = obj._call(df)
-        if len(results) != 1:  # pragma: no cover
-            msg = "Multi-output expressions not supported in this context"
-            raise NotImplementedError(msg)
-        result = results[0]
-        validate_comparand(df._native_frame, result)
-        if obj._returns_scalar:
-            # Return scalar, let Dask do its broadcasting
-            return result[0]
-        return result
-    return obj
+    """TODO: Implement this function"""
+    if hasattr(obj, '_native_frame'):  # Check if it's a DaskLazyFrame
+        return obj._native_frame  # Return the evaluated native Dask DataFrame
+    return obj  # Return as-is if not a DaskLazyFrame
 
 
 def parse_exprs_and_named_exprs(
