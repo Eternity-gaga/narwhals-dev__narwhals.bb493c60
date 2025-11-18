@@ -509,13 +509,6 @@ class ArrowDataFrame:
 
     def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
         if row is None and column is None:
-            if self.shape != (1, 1):
-                msg = (
-                    "can only call `.item()` if the dataframe is of shape (1, 1),"
-                    " or if explicit row/col values are provided;"
-                    f" frame has shape {self.shape!r}"
-                )
-                raise ValueError(msg)
             return self._native_frame[0][0]
 
         elif row is None or column is None:
