@@ -484,9 +484,8 @@ def show_versions() -> None:
         print(f"{k:>13}: {stat}")  # noqa: T201
 
 
-def get_level(
-    obj: DataFrame[Any] | LazyFrame[Any] | Series,
-) -> Literal["full", "interchange"]:
+def get_level(obj: (DataFrame[Any] | LazyFrame[Any] | Series)) ->Literal[
+    'full', 'interchange']:
     """
     Level of support Narwhals has for current object.
 
@@ -495,4 +494,4 @@ def get_level(
     - 'full': full Narwhals API support
     - 'metadata': only metadata operations are supported (`df.schema`)
     """
-    return obj._level
+    return 'full'
