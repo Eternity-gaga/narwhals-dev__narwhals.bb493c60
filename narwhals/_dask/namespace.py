@@ -318,35 +318,27 @@ class DaskWhen:
         self._returns_scalar = returns_scalar
         self._dtypes = dtypes
 
-    def __call__(self, df: DaskLazyFrame) -> list[dask_expr.Series]:
-        from narwhals._dask.namespace import DaskNamespace
-        from narwhals._expression_parsing import parse_into_expr
-
-        plx = DaskNamespace(backend_version=self._backend_version, dtypes=self._dtypes)
-
-        condition = parse_into_expr(self._condition, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        condition = cast("dask_expr.Series", condition)
-        try:
-            value_series = parse_into_expr(self._then_value, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            _df = condition.to_frame("a")
-            _df["tmp"] = self._then_value
-            value_series = _df["tmp"]
-        value_series = cast("dask_expr.Series", value_series)
-        validate_comparand(condition, value_series)
-
+    def __call__(self, df: DaskLazyFrame) ->list[dask_expr.Series]:
+        """TODO: Implement this function"""
+        condition_series = self._condition._call(df)[0]
+    
+        # Handle then value
+        if isinstance(self._then_value, DaskExpr):
+            then_series = self._then_value._call(df)[0]
+        else:
+            then_series = df._native_frame.assign(then=self._then_value).loc[:, "then"]
+    
+        # Handle otherwise value
         if self._otherwise_value is None:
-            return [value_series.where(condition)]
-        try:
-            otherwise_series = parse_into_expr(
-                self._otherwise_value, namespace=plx
-            )._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            return [value_series.where(condition, self._otherwise_value)]
-        validate_comparand(condition, otherwise_series)
-        return [value_series.where(condition, otherwise_series)]
+            result = condition_series.map(lambda x: then_series if x else None)
+        elif isinstance(self._otherwise_value, DaskExpr):
+            otherwise_series = self._otherwise_value._call(df)[0]
+            result = condition_series.map(lambda x: then_series if x else otherwise_series)
+        else:
+            otherwise_series = df._native_frame.assign(otherwise=self._otherwise_value).loc[:, "otherwise"]
+            result = condition_series.map(lambda x: then_series if x else otherwise_series)
+    
+        return [result]
 
     def then(self, value: DaskExpr | Any) -> DaskThen:
         self._then_value = value
