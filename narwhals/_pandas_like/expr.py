@@ -348,8 +348,9 @@ class PandasLikeExpr:
             dtypes=self._dtypes,
         )
 
-    def is_duplicated(self) -> Self:
-        return reuse_series_implementation(self, "is_duplicated")
+    def is_duplicated(self) ->Self:
+        """TODO: Implement this function"""
+        pass
 
     def is_unique(self) -> Self:
         return reuse_series_implementation(self, "is_unique")
