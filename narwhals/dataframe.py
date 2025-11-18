@@ -587,7 +587,7 @@ class DataFrame(BaseFrame[DataFrameT]):
         """
         self._compliant_frame.write_parquet(file)
 
-    def to_numpy(self) -> np.ndarray:
+    def to_numpy(self) ->np.ndarray:
         """
         Convert this DataFrame to a NumPy ndarray.
 
