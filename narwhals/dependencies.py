@@ -111,7 +111,7 @@ def is_cudf_series(ser: Any) -> TypeGuard[cudf.Series[Any]]:
     return (cudf := get_cudf()) is not None and isinstance(ser, cudf.Series)
 
 
-def is_dask_dataframe(df: Any) -> TypeGuard[dd.DataFrame]:
+def is_dask_dataframe(df: Any) ->TypeGuard[dd.DataFrame]:
     """Check whether `df` is a Dask DataFrame without importing Dask."""
     return (dd := get_dask_dataframe()) is not None and isinstance(df, dd.DataFrame)
 
