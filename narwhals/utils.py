@@ -507,5 +507,6 @@ def parse_columns_to_drop(
     return to_drop
 
 
-def is_sequence_but_not_str(sequence: Any) -> TypeGuard[Sequence[Any]]:
-    return isinstance(sequence, Sequence) and not isinstance(sequence, str)
+def is_sequence_but_not_str(sequence: Any) ->TypeGuard[Sequence[Any]]:
+    """TODO: Implement this function"""
+    return isinstance(sequence, Sequence) and not isinstance(sequence, (str, bytes))
