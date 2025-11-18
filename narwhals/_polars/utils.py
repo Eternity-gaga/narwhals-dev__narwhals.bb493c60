@@ -17,8 +17,6 @@ def extract_native(obj: Any) -> Any:
 
     if isinstance(obj, (PolarsDataFrame, PolarsLazyFrame)):
         return obj._native_frame
-    if isinstance(obj, PolarsSeries):
-        return obj._native_series
     if isinstance(obj, PolarsExpr):
         return obj._native_expr
     return obj
