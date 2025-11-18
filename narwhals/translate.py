@@ -73,11 +73,6 @@ def to_native(
     from narwhals.dataframe import BaseFrame
     from narwhals.series import Series
 
-    if isinstance(narwhals_object, BaseFrame):
-        return narwhals_object._compliant_frame._native_frame
-    if isinstance(narwhals_object, Series):
-        return narwhals_object._compliant_series._native_series
-
     if strict:
         msg = f"Expected Narwhals object, got {type(narwhals_object)}."
         raise TypeError(msg)
