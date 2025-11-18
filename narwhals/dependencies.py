@@ -96,7 +96,7 @@ def is_modin_dataframe(df: Any) -> TypeGuard[mpd.DataFrame]:
     return (mpd := get_modin()) is not None and isinstance(df, mpd.DataFrame)
 
 
-def is_modin_series(ser: Any) -> TypeGuard[mpd.Series]:
+def is_modin_series(ser: Any) ->TypeGuard[mpd.Series]:
     """Check whether `ser` is a modin Series without importing modin."""
     return (mpd := get_modin()) is not None and isinstance(ser, mpd.Series)
 
