@@ -770,6 +770,7 @@ class PandasLikeSeriesStringNamespace:
         )
 
     def to_lowercase(self) -> PandasLikeSeries:
+        """Convert all characters in the string series to lowercase."""
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.str.lower(),
         )
