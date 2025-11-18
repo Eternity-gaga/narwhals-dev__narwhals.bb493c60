@@ -64,72 +64,51 @@ def parse_module(module_name: str, backend: str, nw_class_name: str) -> list[str
     return methods_
 
 
-def get_backend_completeness_table() -> None:
-    for module_name in MODULES:
-        results = []
-
-        nw_namespace = f"narwhals.{module_name}"
-
-        narwhals_module_ = importlib.import_module(nw_namespace)
-        classes_ = inspect.getmembers(
-            narwhals_module_,
-            predicate=lambda c: inspect.isclass(c) and c.__module__ == nw_namespace,  # noqa: B023, not imported classes
-        )
-
-        for nw_class_name, nw_class in classes_:
-            if nw_class_name in EXCLUDE_CLASSES:
-                continue
-
-            nw_methods = get_class_methods(nw_class)
-
-            narhwals = pl.DataFrame(
-                {"Class": nw_class_name, "Backend": "narwhals", "Method": nw_methods}
+def get_backend_completeness_table() ->None:
+    """TODO: Implement this function"""
+    results = {}
+    
+    for module in MODULES:
+        # Get base methods from the main module
+        try:
+            base_module = importlib.import_module(f"narwhals.{module}")
+            base_classes = inspect.getmembers(
+                base_module,
+                predicate=lambda c: inspect.isclass(c) and c.__name__ not in EXCLUDE_CLASSES,
             )
-
-            backend_methods = [
-                pl.DataFrame(
-                    {
-                        "Class": nw_class_name,
-                        "Backend": backend.name,
-                        "Method": parse_module(
-                            module_name,
-                            backend=backend.module,
-                            nw_class_name=nw_class_name,
-                        ),
-                        # "Type": backend.type_
-                    }
-                )
-                for backend in BACKENDS
-            ]
-
-            results.extend([narhwals, *backend_methods])
-
-        results = (
-            pl.concat(results)  # noqa: PD010
-            .with_columns(supported=pl.lit(":white_check_mark:"))
-            .pivot(on="Backend", values="supported", index=["Class", "Method"])
-            .filter(pl.col("narwhals").is_not_null())
-            .drop("narwhals")
-            .fill_null(":x:")
-            .sort("Class", "Method")
-        )
-
-        with pl.Config(
-            tbl_formatting="ASCII_MARKDOWN",
-            tbl_hide_column_data_types=True,
-            tbl_hide_dataframe_shape=True,
-            set_tbl_rows=results.shape[0],
-            set_tbl_width_chars=1_000,
-        ):
-            table = str(results)
-
-        with TEMPLATE_PATH.open(mode="r") as stream:
-            new_content = Template(stream.read()).render(
-                {"backend_table": table, "title": module_name.capitalize()}
-            )
-
-        with (DESTINATION_PATH / f"{module_name}.md").open(mode="w") as destination:
-            destination.write(new_content)
+            base_methods = []
+            for cls in base_classes:
+                base_methods.extend(get_class_methods(cls[1]))
+            base_methods = sorted(list(set(base_methods)))
+        except ModuleNotFoundError:
+            base_methods = []
+        
+        backend_data = []
+        for backend in BACKENDS:
+            # Get methods implemented in each backend
+            backend_methods = parse_module(module, backend.module, module.capitalize())
+            backend_data.append({
+                "name": backend.name,
+                "type": backend.type_.name.lower(),
+                "methods": backend_methods,
+            })
+        
+        # Create a DataFrame showing method availability
+        data = []
+        for method in base_methods:
+            row = {"method": method}
+            for backend in backend_data:
+                row[backend["name"]] = method in backend["methods"]
+            data.append(row)
+        
+        df = pl.DataFrame(data)
+        results[module] = df
+    
+    # Generate markdown documentation
+    template = Template(TEMPLATE_PATH.read_text())
+    rendered = template.render(results=results)
+    DESTINATION_PATH.mkdir(exist_ok=True, parents=True)
+    (DESTINATION_PATH / "api-completeness.md").write_text(rendered)
 
 
 _ = get_backend_completeness_table()
