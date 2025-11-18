@@ -926,7 +926,7 @@ class DataFrame(BaseFrame[DataFrameT]):
             }
         return self._compliant_frame.to_dict(as_series=as_series)  # type: ignore[no-any-return]
 
-    def row(self, index: int) -> tuple[Any, ...]:
+    def row(self, index: int) ->tuple[Any, ...]:
         """
         Get values at given row.
 
@@ -961,7 +961,10 @@ class DataFrame(BaseFrame[DataFrameT]):
             >>> func(df_pl)
             (2, 5)
         """
-        return self._compliant_frame.row(index)  # type: ignore[no-any-return]
+        row_values = self._compliant_frame.row(index)
+        if isinstance(row_values, dict):
+            return tuple(row_values[col] for col in self.columns)
+        return row_values
 
     # inherited
     def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
