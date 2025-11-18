@@ -301,18 +301,12 @@ class DaskNamespace:
 
 
 class DaskWhen:
-    def __init__(
-        self,
-        condition: DaskExpr,
-        backend_version: tuple[int, ...],
-        then_value: Any = None,
-        otherwise_value: Any = None,
-        *,
-        returns_scalar: bool,
-        dtypes: DTypes,
-    ) -> None:
-        self._backend_version = backend_version
+    def __init__(self, condition: DaskExpr, backend_version: tuple[int, ...],
+        then_value: Any=None, otherwise_value: Any=None, *, returns_scalar:
+        bool, dtypes: DTypes) ->None:
+        """Initialize a DaskWhen expression with condition and possible values."""
         self._condition = condition
+        self._backend_version = backend_version
         self._then_value = then_value
         self._otherwise_value = otherwise_value
         self._returns_scalar = returns_scalar
