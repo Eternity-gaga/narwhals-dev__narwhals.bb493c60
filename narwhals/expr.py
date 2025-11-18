@@ -254,6 +254,44 @@ class Expr:
         )
 
     def __ge__(self, other: Any) -> Self:
+        """
+        Compare if the expression is greater than or equal to another value.
+
+        Arguments:
+            other: The value to compare with. Can be a literal value or another expression.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df_pd = pd.DataFrame({"a": [1, 2, 3]})
+            >>> df_pl = pl.DataFrame({"a": [1, 2, 3]})
+
+            Let's define a dataframe-agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.select(nw.col("a") >= 2)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+                   a
+            0  False
+            1   True
+            2   True
+            >>> func(df_pl)
+            shape: (3, 1)
+            ┌───────┐
+            │ a     │
+            │ ---   │
+            │ bool  │
+            ╞═══════╡
+            │ false │
+            │ true  │
+            │ true  │
+            └───────┘
+        """
         return self.__class__(
             lambda plx: self._call(plx).__ge__(extract_compliant(plx, other))
         )
