@@ -1043,7 +1043,6 @@ class DaskExprNameNamespace:
         )
 
     def suffix(self: Self, suffix: str) -> DaskExpr:
-        root_names = self._expr._root_names
         if root_names is None:
             msg = (
                 "Anonymous expressions are not supported in `.name.suffix`.\n"
