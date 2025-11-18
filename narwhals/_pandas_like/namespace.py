@@ -193,26 +193,14 @@ class PandasLikeNamespace:
             dtypes=self._dtypes,
         ).min()
 
-    def len(self) -> PandasLikeExpr:
-        return PandasLikeExpr(
-            lambda df: [
-                PandasLikeSeries._from_iterable(
-                    [len(df._native_frame)],
-                    name="len",
-                    index=[0],
-                    implementation=self._implementation,
-                    backend_version=self._backend_version,
-                    dtypes=self._dtypes,
-                )
-            ],
-            depth=0,
-            function_name="len",
-            root_names=None,
-            output_names=["len"],
+    def len(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
+        return PandasLikeExpr.from_column_names(
+            *column_names,
             implementation=self._implementation,
             backend_version=self._backend_version,
             dtypes=self._dtypes,
-        )
+        ).len()
 
     # --- horizontal ---
     def sum_horizontal(self, *exprs: IntoPandasLikeExpr) -> PandasLikeExpr:
