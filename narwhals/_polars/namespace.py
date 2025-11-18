@@ -47,13 +47,12 @@ class PolarsNamespace:
             raise AttributeError(msg)
         return PolarsExpr(pl.nth(*indices), dtypes=self._dtypes)
 
-    def len(self) -> PolarsExpr:
+    def len(self) ->PolarsExpr:
+        """TODO: Implement this function"""
         import polars as pl  # ignore-banned-import()
 
         from narwhals._polars.expr import PolarsExpr
 
-        if self._backend_version < (0, 20, 5):  # pragma: no cover
-            return PolarsExpr(pl.count().alias("len"), dtypes=self._dtypes)
         return PolarsExpr(pl.len(), dtypes=self._dtypes)
 
     def concat(
