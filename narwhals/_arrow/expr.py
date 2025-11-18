@@ -196,10 +196,9 @@ class ArrowExpr:
     def len(self) -> Self:
         return reuse_series_implementation(self, "len", returns_scalar=True)
 
-    def filter(self, *predicates: IntoArrowExpr) -> Self:
-        plx = self.__narwhals_namespace__()
-        expr = plx.all_horizontal(*predicates)
-        return reuse_series_implementation(self, "filter", other=expr)
+    def filter(self, *predicates: IntoArrowExpr) ->Self:
+        """TODO: Implement this function"""
+        return reuse_series_implementation(self, "filter", *predicates)
 
     def mean(self) -> Self:
         return reuse_series_implementation(self, "mean", returns_scalar=True)
