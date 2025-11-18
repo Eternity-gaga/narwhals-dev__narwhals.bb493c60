@@ -131,12 +131,6 @@ class PolarsDataFrame:
                             item[0]
                         )
                     )
-                if isinstance(item[1].start, int) or isinstance(item[1].stop, int):
-                    return self._from_native_frame(
-                        self._native_frame.select(
-                            columns[item[1].start : item[1].stop : item[1].step]
-                        ).__getitem__(item[0])
-                    )
                 msg = f"Expected slice of integers or strings, got: {type(item[1])}"  # pragma: no cover
                 raise TypeError(msg)  # pragma: no cover
             import polars as pl  # ignore-banned-import()
