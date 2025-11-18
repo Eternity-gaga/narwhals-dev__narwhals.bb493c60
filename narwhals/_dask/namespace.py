@@ -264,10 +264,9 @@ class DaskNamespace:
         msg = "`_create_compliant_series` for DaskNamespace exists only for compatibility"
         raise NotImplementedError(msg)
 
-    def _create_series_from_scalar(self, *_: Any) -> NoReturn:
-        msg = (
-            "`_create_series_from_scalar` for DaskNamespace exists only for compatibility"
-        )
+    def _create_series_from_scalar(self, *_: Any) ->NoReturn:
+        """TODO: Implement this function"""
+        msg = "`_create_series_from_scalar` for DaskNamespace exists only for compatibility"
         raise NotImplementedError(msg)
 
     def _create_expr_from_callable(  # pragma: no cover
