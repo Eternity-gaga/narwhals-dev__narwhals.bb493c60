@@ -1159,6 +1159,7 @@ class DataFrame(BaseFrame[DataFrameT]):
         return super().collect_schema()
 
     @property
+    @property
     def columns(self) -> list[str]:
         """
         Get column names.
